@@ -2,7 +2,8 @@
 # 裸机 / 未迁移目标没有 dev-tree 根 .quay/profiles.yml 时，quay-launch.sh 回退到本文件（同 settings 的
 # plugin/.claude/launch.settings.json 回退手法，见 gap-manager-layer-no-verified-install-vector）。
 # 通用默认：launcher=claude、model=null——消费者按自己的栈编辑（dev-tree 用 claude-fjdac +
-# deepseek-v4-pro-anthropic，见根 .quay/profiles.yml；两份 profiles 结构一致，只差 launcher/model 取值）。
+# v4.1flash-anthropic，见根 .quay/profiles.yml；两份 profiles 结构一致，只差 launcher/model 取值）。
+# ⚠️ 本机网关真实模型见 http://127.0.0.1:26510/v1/models，⛔ 不要再写已不存在的 deepseek-*。
 version: 1
 
 # flag-only 启动参数（对全部 role 生效；与 dev-tree 根 profiles.yml 一致）。
@@ -10,11 +11,20 @@ excludeDynamicSystemPromptSections: true
 promptSuggestions: false
 
 profiles:
+  # 2026-10-22：worker-default 从出厂默认（launcher=claude / model=null）切到本机网关，
+  # 对齐 quay dev-tree 根 .quay/profiles.yml。原值 = 裸 claude、无 --model、driver 环境里
+  # 也没有 ANTHROPIC_BASE_URL/API_KEY ⇒ worker 走本机登录态（订阅）⇒ 命中 5h session limit，
+  # 实测 "You've hit your session limit · resets 11:10am"。
+  # ⚠️ model 与下面三个 DEFAULT_*_MODEL 必须与 ~/.local/bin/claude-fjdac 的 export 对齐。
   worker-default:
-    launcher: claude
-    model: null
+    launcher: claude-fjdac
+    model: v4.1flash-anthropic
     bare: false
-    auth: key              # 原生 claude 读 ANTHROPIC_API_KEY
+    auth: token            # claude-fjdac 只提供 ANTHROPIC_AUTH_TOKEN（并置空 ANTHROPIC_API_KEY）
+    env:
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: v4.1flash-anthropic
+      ANTHROPIC_DEFAULT_SONNET_MODEL: v4.1flash-anthropic
+      ANTHROPIC_DEFAULT_OPUS_MODEL: v4.1flash-anthropic
   manager-local:
     launcher: claude
     model: null
