@@ -40,14 +40,26 @@ Extract one shared layout module exposing sectionPoints/straightEdge/section-off
 - recorded_at: 2026-12-18T11:16:55.081Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `duplication-elk-edge-section-point-mapping`（routine `architecture-analysis`，runId `architecture-analysis-1797592615081`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `duplication-elk-edge-section-point-mapping`（routine `architecture-analysis`，runId `architecture-analysis-1797592615081`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+
+## 处置与验证
+- 处置：**已修复**。两份字节相同的 `sectionPoints` 副本、以及封闭的 edge-section→Point 映射近克隆（仅默认容器 id 不同）合并到新模块 `src/layout/edge-points.ts`，导出 `sectionPoints`、`straightEdge`、`edgeSectionPoints(..., defaultContainerId)`；`compound.ts` 传 `'block'`，`elk-result.ts` 传 `'root'`，调用方行为不变。
+- archguard duplicates 复测（MCP `archguard_detect_duplicates`，scope `src (typescript)`，includeTests=false）：
+  - 修复前（develop 源码树 0aa9086）：`totalGroups=1`，唯一 group `hash=4506d09f8062d301`，members `src/layout/compound.ts:906-912` 与 `src/layout/elk-result.ts:97-103` —— 与 finding 逐字一致。
+  - 修复后（本任务 worktree）：`totalGroups=0`，scannedFiles=32，scannedFunctions=823。
+- L_D code:doc docLines=0 codeLines=231 ratio=0.000 verdict=PASS（`phase-declare --ld-reading`，numstat = `git diff --numstat 0aa9086 0b2a0eb`）
+  注：L_G 读数器的六个 scope 在本工作区均 `analyze exited 1`（NOT EVALUATED），故本轮以 L_D 作 ADR-007 读数。
+- 类型检查：`npx tsc -p tsconfig.test.json` exit=0。
+- 测试：新增 `tests/edge-points.test.ts` 7/7（默认容器参数化、容器偏移、重合点折叠、straightEdge 回退）；`tests/elk-modules.test.ts` 5/5；`tests/placement-strategy.test.ts` 5/5；`tests/layout-foundation.test.ts` 5/5（含 byte-identical 双渲染）。
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
 
 ## Touches
 - `src/layout/compound.ts`
 - `src/layout/elk-result.ts`
+- `src/layout/edge-points.ts`
+- `tests/edge-points.test.ts`
 - `tasks/gap-routine-architecture-analysis-duplication-elk-edge-section-point-mapping.md`
