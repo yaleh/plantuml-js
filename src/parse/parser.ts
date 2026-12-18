@@ -313,11 +313,15 @@ function parseEntityLine(
 
   const isAbstract = m[1] !== undefined;
   const keyword = m[2].toLowerCase();
-  const rest = m[3].trim();
+  const rest = stripStereotypes(m[3].trim());
 
-  const asMatch = /\s+as\s+([A-Za-z_][A-Za-z0-9_]*)\s*$/i.exec(rest);
-  const alias = asMatch?.[1];
-  const core = asMatch ? rest.slice(0, asMatch.index).trim() : rest;
+  // The alias may be written before or after the stereotype: PlantUML's
+  // standard spelling puts it first (`class "Name" as n1 <<interface>>`),
+  // while older emitters used the reverse order. Removing the stereotype
+  // first leaves `as <alias>` as the trailing clause in both cases.
+  const aliasMatch = trailingAlias(rest);
+  const alias = aliasMatch?.alias;
+  const core = aliasMatch ? aliasMatch.core : rest;
 
   const parsed = parseNameAndGenerics(core);
   if (!parsed) return null;
@@ -336,6 +340,42 @@ function parseEntityLine(
     },
     opensBlock,
   };
+}
+
+/**
+ * Remove `<<stereotype>>` tokens from a declaration tail.
+ *
+ * PlantUML writes a stereotype either before or after the `as <alias>` clause,
+ * so it is stripped before the alias is read. Occurrences inside a quoted name
+ * are part of the display name and are left untouched.
+ */
+function stripStereotypes(text: string): string {
+  let out = '';
+  let quote = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      quote = !quote;
+      out += c;
+      continue;
+    }
+    if (!quote && c === '<' && text[i + 1] === '<') {
+      const end = text.indexOf('>>', i + 2);
+      if (end !== -1) {
+        i = end + 1; // skip both parts of the closing `>>`
+        continue;
+      }
+    }
+    out += c;
+  }
+  return out.trim();
+}
+
+/** Match a trailing `as <alias>` (bare or quoted) and split it from the rest. */
+function trailingAlias(text: string): { alias: string; core: string } | null {
+  const m = /\s+as\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*$/i.exec(text);
+  if (!m) return null;
+  return { alias: m[1] ?? m[2], core: text.slice(0, m.index).trim() };
 }
 
 function parseNameAndGenerics(
@@ -522,12 +562,13 @@ export function stripComment(line: string): string {
 /**
  * Extract a declaration name from an entity line's tail, mirroring the parser:
  * accepts a bare token (`class A`) or a quoted name (`class "User Repo"`), and
- * tolerates a trailing `as <alias>`. Returns null when the name is missing or
- * the quoted name is unterminated.
+ * tolerates a stereotype and a trailing `as <alias>` in either order. Returns
+ * null when the name is missing or the quoted name is unterminated.
  */
 export function extractDeclaredName(rest: string): string | null {
-  const asIndex = rest.search(/\s+as\s+\S+\s*$/i);
-  const core = asIndex === -1 ? rest.trim() : rest.slice(0, asIndex).trim();
+  const withoutStereotype = stripStereotypes(rest);
+  const aliasMatch = trailingAlias(withoutStereotype);
+  const core = aliasMatch ? aliasMatch.core : withoutStereotype;
   if (core === '') return null;
   if (core.startsWith('"')) {
     const close = core.indexOf('"', 1);

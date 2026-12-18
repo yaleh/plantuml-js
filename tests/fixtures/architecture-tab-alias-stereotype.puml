@@ -1,0 +1,889 @@
+@startuml
+package "packages" as packages {
+  package "packages/quay" as packages_quay {
+    package "packages/quay/src" as packages_quay_src {
+      package "packages/quay/src/core" as packages_quay_src_core {
+        interface "GateEvent" as n58 <<interface>> {
+          + actor: string
+          + gate: string
+          + id: string
+          + item_id: string
+          + payload: unknown
+          + pipeline_id: string
+          + timestamp: string
+          + verdict: string
+        }
+      }
+      package "packages/quay/src/fan-in" as packages_quay_src_fan_in {
+        interface "InstrumentProbe" as n70 <<interface>> {
+          + classifier: InstrumentReading
+          + reaper: InstrumentReading
+        }
+      }
+      package "packages/quay/src/gate" as packages_quay_src_gate {
+        interface "RunGateResult" as n71 <<interface>> {
+          + event: GateEvent
+          + ok: boolean
+          + reason: string
+        }
+      }
+    }
+  }
+}
+package "plugin" as plugin {
+  package "plugin/scripts" as plugin_scripts {
+    interface "ExitedNotLandedAttempt" as n16 <<interface>> {
+      + fanInLog: string
+      + reason: string
+      + runId: string
+      + sessionId: string
+      + step: string
+      + suiteLog: string
+      + ts: string
+    }
+    interface "RelaxRoundState" as n17 <<interface>> {
+      + annotate: boolean
+      + config: TouchesRelaxConfig
+      + ledgerMalformed: number
+      + live: boolean
+      + nowMs: number
+      + readyAtMs: Map<string, number>
+      + relaxedInFlight: number
+      + relaxedTaskIds: Set<string>
+      + relaxHalted: boolean
+    }
+    interface "RetryState" as n18 <<interface>> {
+      + counts: Map<string, number>
+      + needsHuman: Set<string>
+    }
+    interface "FailClosedChecker" as n19 <<interface>> {
+      + exitCode: number
+      + line: string
+      + name: string
+    }
+    interface "NotEvaluatedChecker" as n20 <<interface>> {
+      + line: string
+      + name: string
+    }
+    interface "StaticCheckViolation" as n21 <<interface>> {
+      + code: string
+      + file: string
+      + line: string
+      + what: string
+    }
+    interface "SuiteConcurrencyReading" as n22 <<interface>> {
+      + intervals: number
+      + laneCount: number
+      + laneCountNote: string
+      + maxConcurrentOverall: number
+      + maxConcurrentPerPhase: Record<string, number>
+      + unavailable: string
+    }
+    interface "SuiteMemoryEvidence" as n23 <<interface>> {
+      + adapter: { kind: string; available: boolean; reason: string; }
+      + capturedAt: string
+      + concurrency: SuiteConcurrencyReading
+      + localEventsReason: string
+      + localEventsSource:
+      + localOomKill: number
+      + memory: { currentBytes: number; peakBytes: number; limitBytes: number; swapCurrentBytes: number; swapPeakBytes?: number; stat: { anonBytes: number; fileBytes: number; shmemBytes: number; fileMappedBytes?: number; sockBytes?: number; kernelBytes: number; slabBytes: number; inactiveFileBytes: number; }; pressure: string; }
+      + memoryMaxBytes: number
+      + memoryMaxPolicy: SuiteMemoryMaxPolicy
+      + memoryTelemetry: SuiteMemoryTelemetry
+      + oom: number
+      + oomKill: number
+      + oomKillDescendants: number
+      + peakBytes: number
+      + phase: string
+      + processTreeAccounting: SuiteProcessTreeAccounting
+      + processTreePids: number[]
+      + runId: string
+      + samples: number
+      + scopeUnit: string
+    }
+    interface "SuiteMemoryMaxPolicy" as n24 <<interface>> {
+      + actualConcurrency: number
+      + bound:
+      + declared: string
+      + declaredSource:
+      + guardProvenance: SharedHostCeilingProvenance
+      + headroom: number
+      + hostGuardBytes: number
+      + hostGuardRule:
+      + laneScaledEstimateBytes: number
+      + laneScaledExceedsHostGuard: boolean
+      + memoryMax: string
+      + perFileHighWaterBytes: number
+      + reason: string
+    }
+    interface "SuiteMemoryStatSample" as n25 <<interface>> {
+      + anonBytes: number
+      + fileBytes: number
+      + fileMappedBytes: number
+      + shmemBytes: number
+      + sockBytes: number
+    }
+    interface "SuiteMemoryTelemetry" as n26 <<interface>> {
+      + currentMaxBytes: number
+      + eventsDelta: { high: number; max: number; oom: number; oomKill: number; }
+      + psi: { someAvg10Max: number; fullAvg10Max: number; someTotalDelta: number; fullTotalDelta: number; }
+      + samplerCostMs: number
+      + samples: number
+      + statAtFirstOomKill: SuiteMemoryStatSample
+      + statAtPeakCurrent: SuiteMemoryStatSample
+      + statMax: SuiteMemoryStatSample
+      + swapCurrentMaxBytes: number
+      + swapPeakBytes: number
+      + unavailable: Record<string, string>
+    }
+    interface "SuiteProcessTreeAccounting" as n27 <<interface>> {
+      + atPeakProcesses: number
+      + atPeakRssBytes: number
+      + descendantMax: number
+      + descendantRssAtMaxBytes: number
+      + maxProcesses: number
+      + maxRssBytes: number
+      + otherMax: number
+      + plannedMax: number
+      + plannedRssAtMaxBytes: number
+      + samples: number
+      + unavailable: string
+    }
+    interface "SuiteRoundRecord" as n28 <<interface>> {
+      + assertionSurfaceEditedMidRound: string[]
+      + bucket_duration_ms: number
+      + bucket_files: number
+      + buckets: string
+      + cancelled: number
+      + ceiling: string[]
+      + commit: string
+      + concurrentSuiteSlots: number
+      + concurrentSuitesRunning: number
+      + cpu_sys_s: number
+      + cpu_time_s: number
+      + cpu_user_s: number
+      + derived: SuiteFailure[]
+      + durationMs: number
+      + effective_parallelism: number
+      + fail: number
+      + failures: SuiteFailure[]
+      + floor_ms: number[]
+      + gate: string
+      + laneCount: number
+    }
+    interface "SuiteState" as n29 <<interface>> {
+      + assertionSurfaceEditedMidRound: string[]
+      + derived: SuiteFailure[]
+      + durationMs: number
+      + failures: SuiteFailure[]
+      + finishedAt: number
+      + laneCount: number
+      + notEvaluatedCheckers: NotEvaluatedChecker[]
+      + oneShotWorktree: boolean
+      + pid: number
+      + reason: SuiteStateReason
+      + runId: string
+      + runner:
+      + scope:
+      + startedAt: string
+      + state: SuiteStateValue
+      + staticCheck: SuiteStateStaticCheck
+      + systemdRun: { applied: true; memoryMax: string; cpuQuota: string; tasksMax: string; }
+      + terminalCommit: string
+      + testsRan: boolean
+      + tree: string
+    }
+    interface "SuiteStateStaticCheck" as n30 <<interface>> {
+      + ceiling: number
+      + details: StaticCheckViolation[]
+      + failedCheckers: FailClosedChecker[]
+      + newSinceBaseline: number
+      + taskCount: number
+      + violations: number
+    }
+    interface "DeclaredSuiteMemoryMax" as n31 <<interface>> {
+      + source:
+      + value: string
+    }
+    interface "PlannedFileEntry" as n32 <<interface>> {
+      + file: string
+    }
+    interface "ProcessTreeBucket" as n33 <<interface>> {
+      + count: number
+      + rssBytes: number
+      + rssReadable: number
+      + rssUnreadable: number
+    }
+    interface "ProcessTreeSplit" as n34 <<interface>> {
+      + descendant: ProcessTreeBucket
+      + other: ProcessTreeBucket
+      + planned: ProcessTreeBucket
+      + total: ProcessTreeBucket
+    }
+    interface "SuiteHostGuard" as n35 <<interface>> {
+      + hostGuardBytes: number
+      + provenance: SharedHostCeilingProvenance
+      + reason: string
+      + rule: SuiteHostGuardRule
+      + siblingScopeCount: number
+    }
+    interface "SuiteMemoryMaxDecision" as n36 <<interface>> {
+      + bound:
+      + declared: DeclaredSuiteMemoryMax
+      + hostFraction: number
+      + hostGuardBytes: number
+      + memoryMax: string
+      + reason: string
+    }
+    interface "SuitePlannedManifest" as n37 <<interface>> {
+      + capturedAt: string
+      + count: number
+      + error: string
+      + files: PlannedFileEntry[]
+      + root: string
+      + runId: string
+      + source: string
+    }
+    interface "ContinueWorkerState" as n38 <<interface>> {
+      + acChecked: number
+      + acTotal: number
+      + attempts: ExitedNotLandedAttempt[]
+      + branchCommits: number
+      + branchHeadSubject: string
+      + failureReason: string
+      + worktreePath: string
+    }
+    interface "LiveStateInput" as n39 <<interface>> {
+      + phase:
+      + runId: string
+      + startedAtMs: number
+      + taskId: string
+      + workerPid: number
+    }
+    class "LiveStateProjection" as n40 {
+      + #entries: Map<string, WorkerLiveEntry>
+      + #now: () => number
+      + #rootDir: string
+      + #write(): void
+      + constructor(rootDir: string, { nowMs = () => Date.now() }?: { nowMs?: () => number; })
+      + heartbeat(known: readonly LiveStateInput[]): void
+      + snapshot(): WorkerLiveEntry[]
+      + spawn(input: LiveStateInput): void
+      + terminal(taskId: string): boolean
+    }
+    interface "ReclaimSupersededResult" as n41 <<interface>> {
+      + candidateCount: number
+      + mismatchedWorktreeNames: string[]
+      + perTask: SupersededWorktreeReclaimResult[]
+      + reclaimed: string[]
+      + skipped: string[]
+    }
+    interface "ResidentOptions" as n42 <<interface>> {
+      + backoffCfg: QuickDeathBackoffConfig
+      + cap: number
+      + dispatchWakeDebounceMs: number
+      + dispatchWakeMode:
+      + intervalMs: number
+      + json: boolean
+      + livenessCmd: string[]
+      + maxRetries: number
+      + outcomeFile: string
+      + pidFile: string
+      + pushBranch: string
+      + pushRemote: string
+      + readyPoolArgv: string[]
+      + reconcileMs: number
+      + resourceGateArgv: string[]
+      + rootDir: string
+      + runId: string
+      + runPrefix: string
+      + selectorArgv: string[]
+      + timeoutMs: number
+    }
+    interface "RunningWorker" as n43 <<interface>> {
+      + detach: () => boolean
+      + done: boolean
+      + phase:
+      + promise: Promise<WorkerRunResult>
+      + runId: string
+      + startedAtMs: number
+      + task: string
+      + workerPid: number
+    }
+    interface "SemanticFallbackLanding" as n44 <<interface>> {
+      + id: string
+      + task: string
+      + ts: string
+    }
+    interface "SemanticFallbackReport" as n45 <<interface>> {
+      + aborted: number
+      + attempts: number
+      + completions: number
+      + evaluated: boolean
+      + firstTs: string
+      + gateEventLandings: SemanticFallbackLanding[]
+      + gateEventsPresent: boolean
+      + landings: number
+      + lastTs: string
+      + ledgerPresent: boolean
+      + reds: number
+      + runs: number
+      + tasks: string[]
+      + unfinished: number
+    }
+    interface "SupersededReclaimOpts" as n46 <<interface>> {
+      + pathsOf: (taskId: string) => Promise<string[]>
+      + pidOf: (taskId: string) => number
+      + procs: ProcInfo[]
+      + reaperCmd: (worktreePath: string) => string[]
+      + sendSignal: (pid: number, signal: string) => void
+      + statusOf: (taskId: string) => string
+      + taskWorktreeRefs: TaskWorktreeRef[]
+      + workerCmdlines: string[]
+      + workerName: string
+      + worktreeTasks: string[]
+    }
+    interface "SupersededWorktreeReclaimResult" as n47 <<interface>> {
+      + branchPreserved: boolean
+      + error: string
+      + liveWorkerSignaled: boolean
+      + reclaimed: boolean
+      + skippedLiveProcess: boolean
+      + skippedLiveWorker: boolean
+      + status: string
+      + taskId: string
+      + worktreePath: string
+    }
+    interface "TaskWorktreeRef" as n48 <<interface>> {
+      + branch: string
+      + match:
+      + name: string
+      + path: string
+      + taskId: string
+    }
+    interface "VerifyFailureRow" as n49 <<interface>> {
+      + cause: string
+      + file: string
+      + test: string
+    }
+    interface "VerifyRunReading" as n50 <<interface>> {
+      + argv: string[]
+      + argvReason: string
+      + baselineAvailable: boolean
+      + baselineRed: string[]
+      + build_dist_ms: number
+      + classification:
+      + exitCode: number
+      + failures: VerifyFailureRow[]
+      + globalSurface: string[]
+      + mustFix: string[]
+      + prebuiltSource: PrebuiltDistSource
+      + reason: string
+      + stateFile: string
+      + task: string
+      + wallMs: number
+      + worktree: string
+    }
+    interface "WorkerCmdOptions" as n51 <<interface>> {
+      + exact: string
+      + prefix: string
+    }
+    interface "WorkerLiveEntry" as n52 <<interface>> {
+      + lastHeartbeatMs: number
+      + phase:
+      + runId: string
+      + startedAtMs: number
+      + taskId: string
+      + workerPid: number
+    }
+    interface "WorkerLiveSnapshot" as n53 <<interface>> {
+      + inFlight: WorkerLiveEntry[]
+      + schema:
+      + source:
+      + writtenAt: string
+    }
+    interface "WorkerRunResult" as n54 <<interface>> {
+      + exitCode: number
+      + outcome: { legacy_lock_join?: { lock_acquire_epoch_ms: number; lock_release_epoch_ms: number; lock_hold_secs: number; mismatch: boolean; }; terminal: boolean; dispatched_at: string; worker_exited_at: string; fanin_ended_at: string; lock_requested_at: string; lock_acquired_at: string; suite_started_at: string; suite_ended_at: string; fan_in_lock_wait_ms: number; short_circuit?: string; worker_stderr_tail?: string; quick_death_cause?: QuickDeathCause; lock_hold_ms?: number; lock_wait_ms?: number; ts: string; task: string; selector_reason: string; exit_code: number; signal: string; wall_clock_ms: number; final_state: string; failure_reason: any; started_at: string; ended_at: string; worker_pid: number; run_id: string; in_flight_count: number; timed_out: boolean; session_id: string; }
+      + quickDeath: { quickDeath: boolean; backedOff: boolean; newlyNeedsHuman: boolean; cause: QuickDeathCause; backoffUntil: number; signature: string; evidence: string; }
+      + taskId: string
+    }
+    interface "PerFileRecord" as n59 <<interface>> {
+      + cpuMs: number
+      + durationMs: number
+      + endedAtMs: number
+      + file: string
+      + memPeakKb: number
+      + passed: boolean
+      + startedAtMs: number
+    }
+    interface "PhaseDiffRecord" as n60 <<interface>> {
+      + cpu_usec: number
+      + end_ms: number
+      + lanes: number
+      + overlap_sub_ms: { serial_ms?: number; lowconc_ms?: number; }
+      + phase: string
+      + psi_cpu_total: number
+      + psi_io_total: number
+      + reconstructed: boolean
+      + start_ms: number
+      + wall_ms: number
+    }
+    interface "TouchesRelaxConfig" as n61 <<interface>> {
+      + after_minutes: number
+      + auto_tighten: TouchesRelaxAutoTighten
+      + max_relaxed_inflight: number
+      + mode:
+      + never_relax: string[]
+      + shared_files: string[]
+    }
+    interface "MechanicalFanInResult" as n62 <<interface>> {
+      + baselineEquivalence: BaselineEquivalenceReading
+      + developSha: string
+      + failedCheckers: FailedStaticChecker[]
+      + failedTestFiles: FailedTestFilesReading
+      + fanInLog: string
+      + instruments: InstrumentProbe
+      + landedSha: string
+      + lockAcquireEpoch: number
+      + lockHoldSecs: number
+      + lockReleaseEpoch: number
+      + mergeTreeSha: string
+      + outcome: MechanicalFanInOutcome
+      + reason: string
+      + refused: { branch: string; line: string; }
+      + rerun: RerunReading
+      + step: string
+      + suiteFinishedEpoch: number
+      + suiteLog: string
+      + suiteOutcome: SuiteOutcome
+      + suitePid: number
+    }
+    interface "QuickDeathBackoffConfig" as n63 <<interface>> {
+      + backoffThreshold: number
+      + baseBackoffMs: number
+      + maxBackoffMs: number
+      + quickDeathMs: number
+    }
+    class "WorkerPool" as n64 {
+      + #backoffState: QuickDeathBackoffState
+      + #builtinHandlerIds: string[]
+      + #outcomeHandlers: OutcomeHandlerUnit[]
+      + #retryState: RetryState
+      + advanceRetryCap(taskIds: string[], maxRetries: number): string[]
+      + applyNeedsHumanTransition(args?: [root: string, write: { id: string; reason: string; kind: NeedsHumanKind; }, opts?: { countsOverride?: number; }]): { id: string; ok: boolean; reason: string; committed: boolean; }
+      + applyTransition(transition: OutcomeTransition, opts?: { root?: string; }): OutcomeTransitionResult
+      + builtinOutcomeHandlerIds(): string[]
+      + consecutiveQuickDeaths(taskId: string): number
+      + consecutiveTransientDeaths(taskId: string): number
+      + constructor()
+      + dispatchExclusion(running: { task: string; }[], coldInflight: Set<string>): { inFlight: string[]; retryExhausted: Set<string>; }
+      + dispatchOutcome(event: WorkerOutcomeEvent, opts?: { root?: string; }): OutcomeDispatchReport[]
+      + isBackedOff(taskId: string, nowMs: number): boolean
+      + needsHuman(taskId: string): boolean
+      + outcomeHandlerIds(): string[]
+      + reconcileNeedsHumanWithDisk(root: string): string[]
+      + recordQuickDeath(args?: [taskId: string, finalState: string, wallClockMs: number, nowMs: number, backoffMaxRetries: number, cfg?: QuickDeathBackoffConfig, liveness?: QuickDeathLiveness, selectorReason?: string, stderrTail?: string, envFatalWindowMs?: number]): { quickDeath: boolean; backedOff: boolean; newlyNeedsHuman: boolean; cause: QuickDeathCause; backoffUntil: number; signature: string; evidence: string; }
+      + registerBuiltinOutcomeHandler(unit: OutcomeHandlerUnit): () => void
+      + registerOutcomeHandler(unit: OutcomeHandlerUnit): () => void
+    }
+    interface "ProcInfo" as n65 <<interface>> {
+      + argv0: string
+      + cmdline: string[]
+      + cwd: string
+      + cwdDeleted: boolean
+      + openFiles: string[]
+      + pid: number
+      + ppid: number
+      + state: string
+    }
+    interface "HistoryLine" as n72 <<interface>> {
+      + laneCount: number
+      + logDigest: string
+      + round: number
+      + runAt: string
+    }
+    class "PhaseDifferentialAccounting" as n73 {
+      - childPid: number
+      - countersDir: string
+      - currentPhase: string
+      + finalReadError: string
+      - lanesFor: (phase: string) => number
+      + read_error: string
+      + records: PhaseDiffRecord[]
+      - script: PhaseCgroupScript
+      - startCounters: PhaseCounters
+      - startWallMs: number
+      + backfillFinalCpu(totalCpuUsec: number): void
+      + boundary(nextPhase: string): void
+      + constructor(childPid: number, lanesFor: (phase: string) => number)
+      + finalize(): void
+      + init(firstPhase: string): void
+      - readFor(nextPhase: string): PhaseCountersRead
+      + replacePhase(newPhase: string): void
+    }
+    interface "TouchesRelaxAutoTighten" as n74 <<interface>> {
+      + max_extra_worker_minutes: number
+      + max_fan_in_failure_rate: Record<string, number>
+      + min_samples: number
+    }
+    interface "TouchesRelaxLoad" as n75 <<interface>> {
+      + config: TouchesRelaxConfig
+      + error: string
+      + issues: TouchesRelaxIssue[]
+      + mode:
+      + state: TouchesRelaxState
+    }
+    interface "EvaluateOptions" as n76 <<interface>> {
+      + config: TouchesRelaxConfig
+      + nowMs: number
+      + report: RelaxedDispatchReport
+    }
+    interface "BaselineEquivalenceReading" as n77 <<interface>> {
+      + baselineWorktree: string
+      + developRedObservation: DevelopRedReading
+      + globalSurface: FailureSignature[]
+      + globalSurfaceDeclarations: GlobalSurfaceTestDeclaration[]
+      + log: string
+      + prebuild: BaselinePrebuildReading
+      + verdict: BaselineEquivalenceVerdict
+    }
+    interface "MechanicalFanInStepVerdict" as n78 <<interface>> {
+      + exitCode: number
+      + logFile: string
+      + step: string
+      + summary: string
+      + verdict:
+    }
+    interface "RerunReading" as n79 <<interface>> {
+      + exitCode: number
+      + files: string[]
+      + finishedEpoch: number
+      + log: string
+      + reason: string
+      + state: RerunState
+    }
+    interface "OutcomeDispatchReport" as n80 <<interface>> {
+      + applied: boolean
+      + id: string
+      + transition: OutcomeTransition
+    }
+    interface "OutcomeHandlerUnit" as n81 <<interface>> {
+      + id: string
+      + matches(event: WorkerOutcomeEvent): boolean
+      + plan(event: WorkerOutcomeEvent): OutcomeTransition
+    }
+    interface "OutcomeTransition" as n82 <<interface>> {
+      + backoff: { taskId: string; untilMs: number; }
+      + halt: { reason: string; }
+      + needsHuman: NeedsHumanDeclaration[]
+      + retryAdvance: { taskIds: string[]; maxRetries: number; reason: string; kind: NeedsHumanKind; }
+    }
+    interface "OutcomeTransitionResult" as n83 <<interface>> {
+      + needsHumanResults: { id: string; ok: boolean; reason: string; committed: boolean; }[]
+      + retryAdvanced: string[]
+    }
+    interface "QuickDeathBackoffState" as n84 <<interface>> {
+      + backoffUntil: Map<string, number>
+      + counts: Map<string, number>
+      + signatureSeen: Map<string, { task: string; atMs: number; raw: string; }>
+      + transientCounts: Map<string, number>
+    }
+    interface "WorkerOutcomeEvent" as n85 <<interface>> {
+      + exitedNotLanded: ExitedNotLandedOutcome
+      + finalState: string
+      + maxRetries: number
+      + quickDeath: QuickDeathRecord
+      + quickDeathMs: number
+      + taskId: string
+    }
+    interface "OrphanClassification" as n86 <<interface>> {
+      + probes: ProcInfo[]
+      + staleLockHolders: ProcInfo[]
+    }
+    interface "OrphanServeClassification" as n87 <<interface>> {
+      + notEvaluated: boolean
+      + reason: string
+      + recognizedServes: ProcInfo[]
+      + serves: ProcInfo[]
+    }
+  }
+}
+interface "ResolveGenerationBoundaryReading" as n0 <<interface>> {
+  + boundary: ResolveGenerationBoundaryRecord
+  + corruptLines: number
+  + evaluated: boolean
+  + inconsistentKind: number
+  + reason: string
+  + scanned: number
+}
+interface "ResolveGenerationBoundaryRecord" as n1 <<interface>> {
+  + at: string
+  + carrierEpoch: string
+  + eventId: string
+  + from: string
+  + kind: string
+  + order: number
+  + seq: number
+  + to: string
+}
+interface "SuiteHomePolicy" as n2 <<interface>> {
+  + config: { path: string; state:
+  + mode: SuiteHomeMode
+  + reason: SuiteHomePolicyReason
+  + rejected: SuiteHomePolicyRejection[]
+  + root: string
+  + scope: string
+  + sourceWorkspace: string
+}
+interface "SuiteHomePolicyRejection" as n3 <<interface>> {
+  + line: string
+  + reason: string
+}
+interface "CandidateRoundLine" as n4 <<interface>> {
+  + rounds: number
+  + task: string
+}
+interface "CandidateRoundsSummary" as n5 <<interface>> {
+  + byClass: Record<
+  + byClassAllRounds: Record<
+  + evaluated: boolean
+  + landed: number
+  + multiRound: number
+  + reason: string
+  + tasks: CandidateRoundLine[]
+  + windowEnd: string
+  + windowStart: string
+}
+interface "DevelopRedPriorityOptions" as n6 <<interface>> {
+  + deriveReading: boolean
+  + enabled: boolean
+  + filer: (spec: DevelopRedPriorityTaskSpec) => { ok: boolean; taskId: string; reason: string; }
+  + kernelPluginRoot: string
+  + quayNativeCli: string
+  + thresholds: DevelopRedPriorityThresholds
+}
+interface "DispatchWakeRoundRecord" as n7 <<interface>> {
+  + classes_total: Record<
+  + cursor_consumed: number
+  + duplicates_total: number
+  + fallback_count_total: number
+  + ingested_total: number
+  + last_drain: { events: number; tasks: string[]; cursor: number; }
+  + latencies_ms: number[]
+  + mode:
+  + observer: DispatchWakeObserverReading
+  + replayed_events: number
+  + wake_count_total: number
+}
+interface "InRoundFanInOutcome" as n8 <<interface>> {
+  + attempts: number
+  + result: MechanicalFanInResult
+  + terminalRedClass:
+}
+interface "PacketCoverageRow" as n9 <<interface>> {
+  + field: string
+  + note: string
+  + state:
+}
+interface "PacketEvidenceField" as n10 <<interface>> {
+  + note: string
+  + state: PacketEvidenceState
+  + value: string
+}
+interface "PacketValidation" as n11 <<interface>> {
+  + coverage: PacketCoverageRow[]
+  + missing: string[]
+  + ok: boolean
+}
+interface "PromptCompactionReplay" as n12 <<interface>> {
+  + generatedAt: string
+  + inputs: { root: string; outcomesSha256: string; outcomesRecords: number; taskFiles: number; firstSamples: number; retrySamples: number; nowMs: number; }
+  + samples: PromptCompactionSample[]
+  + schema:
+  + summary: { samples: { total: number; first: number; retry: number; }; tokens: { oldP50: number; newP50: number; oldP95: number; newP95: number; p50ReductionPct: number; p95ReductionPct: number; }; coveragePct: number; safetyBoundariesComplete: boolean; classificationConsistencyPct: number; nextActionConsistencyPct: number; evidenceVerifiedPct: number; decision:
+  + thresholds: { minSamples: number; minRetries: number; minReductionPct: number; }
+  + tokenEstimator: string
+}
+interface "PromptCompactionSample" as n13 <<interface>> {
+  + classification: string
+  + classificationConsistent: boolean
+  + coverage: { covered: number; total: number; missing: string[]; }
+  + evidenceProblems: string[]
+  + evidenceVerified: boolean
+  + kind:
+  + newChars: number
+  + newTokens: number
+  + nextAction: string
+  + nextActionConsistent: boolean
+  + oldChars: number
+  + oldTokens: number
+  + safetyBoundariesMissing: string[]
+  + safetyBoundariesPresent: boolean
+  + task: string
+  + tokenReductionPct: number
+}
+interface "WorkerPacket" as n14 <<interface>> {
+  + attempts: ExitedNotLandedAttempt[]
+  + baseSha: PacketEvidenceField
+  + branchCommits: number
+  + branchHeadSubject: string
+  + candidateSha: PacketEvidenceField
+  + failure: WorkerPacketFailureEvidence
+  + mergeTarget: string
+  + mode:
+  + remainingAc: PacketEvidenceField & { checked: number; total: number; items: string[]; ordinals: number[]; }
+  + root: string
+  + safetyBoundaries: string[]
+  + schema:
+  + task: string
+  + taskBodySha256: PacketEvidenceField
+  + touches: PacketEvidenceField & { entries: string[]; }
+  + worktree: string
+}
+interface "WorkerPacketFailureEvidence" as n15 <<interface>> {
+  + classification: string
+  + command: PacketEvidenceField
+  + exitCode: PacketEvidenceField
+  + logRef: PacketEvidenceField
+  + logSha256: PacketEvidenceField
+  + nextAction: string
+  + reason: string
+  + step: string
+}
+interface "DispatchWakeObserverReading" as n55 <<interface>> {
+  + reason: string
+  + state:
+  + watchedDir: string
+}
+interface "SharedHostCeilingProvenance" as n56 <<interface>> {
+  + bindingTerm:
+  + candidateBytes: number
+  + chosenBytes: number
+  + effectiveTotalMemBytes: number
+  + floorBytes: number
+  + projectBlindBytes: number
+  + reason: string
+  + siblingScopeCount: number
+  + splitBytes: number
+}
+interface "DevelopRedPriorityThresholds" as n57 <<interface>> {
+  + ageMinutes: number
+  + consecutiveNonClean: number
+}
+class "DispatchWakeObserver" as n66 {
+  + #debounceMs: number
+  + #deps: Map<string, string[]>
+  + #onEmit: (inputs: DispatchWakeInput[]) => void
+  + #reading: DispatchWakeObserverReading
+  + #root: string
+  + #seeded: boolean
+  + #status: Map<string, string>
+  + #timer: NodeJS.Timeout
+  + #watcher: any
+  + #schedule(): void
+  + constructor(root: string, opts: DispatchWakeObserverOptions)
+  + reading(): DispatchWakeObserverReading
+  + refresh(): DispatchWakeInput[]
+  + start(): DispatchWakeObserverReading
+  + stop(): void
+}
+interface "DevelopRedPrioritySignalRecord" as n67 <<interface>> {
+  + actedAt: string
+  + action: DevelopRedPriorityAction
+  + at: string
+  + crossed: boolean
+  + reason: string
+  + suppressed:
+  + taskId: string
+  + threshold: DevelopRedPriorityThresholds
+}
+interface "DevelopRedReadingReport" as n68 <<interface>> {
+  + action: DevelopRedPrioritySignalRecord
+  + carrier: string
+  + crossed: boolean
+  + derived: boolean
+  + develop: string
+  + evaluated: boolean
+  + evaluatedAt: string
+  + liveAgeMinutes: number
+  + notEvaluatedReason: string
+  + reading: DevelopRedSetReading
+  + reason: string
+  + reasonKind: DevelopRedReasonKind
+  + reds: number
+  + state:
+  + suppressed:
+  + threshold: DevelopRedPriorityThresholds
+}
+interface "FailedStaticChecker" as n69 <<interface>> {
+  + exitCode: number
+  + name: string
+}
+n0 o-- n1
+n66 o-- n55
+n2 o-- n3
+n5 o-- n4
+n6 o-- n57
+n7 o-- n55
+n8 o-- n62
+n11 o-- n9
+n12 o-- n13
+n14 o-- n10
+n14 o-- n15
+n14 o-- n16
+n15 o-- n10
+n67 o-- n57
+n68 o-- n67
+n68 o-- n57
+n71 o-- n58
+n17 o-- n61
+n23 o-- n22
+n23 o-- n24
+n23 o-- n26
+n23 o-- n27
+n24 o-- n56
+n26 o-- n25
+n28 o-- n59
+n28 o-- n60
+n29 o-- n20
+n30 o-- n19
+n30 o-- n21
+n34 o-- n33
+n35 o-- n56
+n36 o-- n31
+n37 o-- n32
+n72 --|> n59
+n73 o-- n60
+n61 o-- n74
+n75 o-- n61
+n76 o-- n61
+n38 o-- n16
+n40 ..> n39 : <<uses>>
+n40 o-- n52
+n41 o-- n47
+n42 o-- n51
+n42 o-- n63
+n43 o-- n54
+n45 o-- n44
+n46 o-- n48
+n46 o-- n65
+n50 o-- n49
+n53 o-- n52
+n62 o-- n69
+n62 o-- n70
+n62 o-- n77
+n62 o-- n78
+n62 o-- n79
+n80 o-- n82
+n80 --|> n83
+n64 o-- n18
+n64 ..> n80 : <<uses>>
+n64 o-- n81
+n64 ..> n82 : <<uses>>
+n64 ..> n83 : <<uses>>
+n64 o-- n84
+n64 ..> n85 : <<uses>>
+n86 o-- n65
+n87 o-- n65
+@enduml
