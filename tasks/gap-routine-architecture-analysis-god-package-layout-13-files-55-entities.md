@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-god-package-layout-13-files-55-entities
 title: "architecture-analysis: layout is the only package tripping size+coupling
   at strict thresholds (minFiles=10,minEntities=50,minFanIn/Out=100): 13 files /
   55 entities, fanOut=239 vs n"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
