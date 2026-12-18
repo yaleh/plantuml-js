@@ -1,7 +1,7 @@
 ---
 id: gap-plantuml-alias-stereotype-parser
 title: 解析 alias 后置 stereotype 并保留实体标识
-status: todo
+status: ready
 labels:
   - gap
   - defect
