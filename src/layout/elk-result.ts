@@ -3,7 +3,7 @@
  * node tree into absolute boxes and turn edge sections into point lists.
  */
 
-import type { ElkNode, ElkExtendedEdge, ElkEdgeSection } from 'elkjs';
+import type { ElkNode, ElkExtendedEdge } from 'elkjs';
 import { PlantUmlModel } from '../foundation/model.js';
 import { LayoutResult, NodeLayout, EdgeLayout, PackageLayout, Point } from '../foundation/layout.js';
 import {
@@ -12,6 +12,7 @@ import {
   packageMinWidth,
 } from './elk-graph.js';
 import { relationSemantics } from '../foundation/relation-semantics.js';
+import { edgeSectionPoints } from './edge-points.js';
 
 /**
  * INCLUDE_CHILDREN sizes a container from its content and does not honour the
@@ -72,44 +73,7 @@ export function edgePoints(
   nodeById: Map<string, NodeLayout>,
   offsets: Map<string, Point>,
 ): Point[] {
-  const sections = edge.sections ?? [];
-  if (sections.length === 0) {
-    return straightEdge(edge, nodeById);
-  }
-
-  const containerOffset = offsets.get(edge.container ?? 'root') ?? {
-    x: 0,
-    y: 0,
-  };
-  const points: Point[] = [];
-  for (const section of sections) {
-    for (const p of sectionPoints(section)) {
-      const shifted = { x: p.x + containerOffset.x, y: p.y + containerOffset.y };
-      const last = points[points.length - 1];
-      if (!last || Math.abs(last.x - shifted.x) > 0.01 || Math.abs(last.y - shifted.y) > 0.01) {
-        points.push(shifted);
-      }
-    }
-  }
-  return points.length >= 2 ? points : straightEdge(edge, nodeById);
-}
-
-function sectionPoints(section: ElkEdgeSection): Point[] {
-  const pts: Point[] = [];
-  if (section.startPoint) pts.push(section.startPoint);
-  for (const b of section.bendPoints ?? []) pts.push(b);
-  if (section.endPoint) pts.push(section.endPoint);
-  return pts;
-}
-
-function straightEdge(edge: ElkExtendedEdge, nodeById: Map<string, NodeLayout>): Point[] {
-  const source = nodeById.get(edge.sources?.[0] ?? '');
-  const target = nodeById.get(edge.targets?.[0] ?? '');
-  if (!source || !target) return [];
-  return [
-    { x: source.x + source.width / 2, y: source.y + source.height / 2 },
-    { x: target.x + target.width / 2, y: target.y + target.height / 2 },
-  ];
+  return edgeSectionPoints(edge, nodeById, offsets, 'root');
 }
 
 /** Map a laid-out ELK graph back to the model's `LayoutResult`. */

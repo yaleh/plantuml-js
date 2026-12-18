@@ -11,7 +11,7 @@
  * leaf boxes along the channels between blocks.
  */
 
-import type { ELK as ElkInstance, ElkNode, ElkExtendedEdge, ElkEdgeSection } from 'elkjs';
+import type { ELK as ElkInstance, ElkNode, ElkExtendedEdge } from 'elkjs';
 import type { PlantUmlModel, PlantUmlEntity, PlantUmlPackage, PlantUmlRelation } from '../foundation/model.js';
 import {
   estimateEntitySize,
@@ -25,6 +25,7 @@ import {
 import { measureTextWidth } from '../foundation/text-measure.js';
 import { routeOrthogonal, type RouteRequest } from './grid-router.js';
 import { mergeElkOptions } from './elk-graph.js';
+import { edgeSectionPoints } from './edge-points.js';
 import { relationSemantics } from '../foundation/relation-semantics.js';
 import {
   runPlacementStrategies,
@@ -882,33 +883,7 @@ function elkEdgePoints(
   nodeById: Map<string, NodeLayout>,
   offsets: Map<string, Point>,
 ): Point[] {
-  const base = offsets.get(edge.container ?? 'block') ?? { x: 0, y: 0 };
-  const points: Point[] = [];
-  for (const section of edge.sections ?? []) {
-    for (const p of sectionPoints(section)) {
-      const shifted = { x: p.x + base.x, y: p.y + base.y };
-      const last = points[points.length - 1];
-      if (!last || Math.abs(last.x - shifted.x) > 0.01 || Math.abs(last.y - shifted.y) > 0.01) {
-        points.push(shifted);
-      }
-    }
-  }
-  if (points.length >= 2) return points;
-  const source = nodeById.get(edge.sources?.[0] ?? '');
-  const target = nodeById.get(edge.targets?.[0] ?? '');
-  if (!source || !target) return [];
-  return [
-    { x: source.x + source.width / 2, y: source.y + source.height / 2 },
-    { x: target.x + target.width / 2, y: target.y + target.height / 2 },
-  ];
-}
-
-function sectionPoints(section: ElkEdgeSection): Point[] {
-  const pts: Point[] = [];
-  if (section.startPoint) pts.push(section.startPoint);
-  for (const b of section.bendPoints ?? []) pts.push(b);
-  if (section.endPoint) pts.push(section.endPoint);
-  return pts;
+  return edgeSectionPoints(edge, nodeById, offsets, 'block');
 }
 
 /** Arrange blocks as fixed-size nodes; block-level edges bias the order. */
