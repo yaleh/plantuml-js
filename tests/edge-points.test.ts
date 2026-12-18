@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { ElkExtendedEdge, ElkEdgeSection } from 'elkjs';
 import type { NodeLayout, Point } from '../src/foundation/layout.js';
-import { edgeSectionPoints, sectionPoints, straightEdge } from '../src/layout/edge-points.js';
+import { edgeSectionPoints, sectionPoints, straightEdge } from '../src/layout/graph/edge-points.js';
 
 const nodeById = new Map<string, NodeLayout>([
   ['a', { id: 'a', x: 0, y: 0, width: 20, height: 10 }],

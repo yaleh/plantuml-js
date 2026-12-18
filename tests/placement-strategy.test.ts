@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ELK as ElkInstance, ElkNode } from 'elkjs';
-import { compoundLayout } from '../src/layout/compound.js';
+import { compoundLayout } from '../src/layout/compound/compound.js';
 import {
   DEFAULT_PLACEMENT_STRATEGIES,
   gridPackPlacementStrategy,
@@ -8,8 +8,8 @@ import {
   orderedShelfPackPlacementStrategy,
   shelfPackBlocksPlacementStrategy,
   stubOrbitPlacementStrategy,
-} from '../src/layout/compound.js';
-import type { Placement, PlacementStrategy } from '../src/layout/placement-strategy.js';
+} from '../src/layout/compound/compound.js';
+import type { Placement, PlacementStrategy } from '../src/layout/compound/placement-strategy.js';
 import type { PlantUmlModel } from '../src/foundation/model.js';
 
 /** Bare entities make blocks with no ELK call, so a synthetic placement is all that runs. */

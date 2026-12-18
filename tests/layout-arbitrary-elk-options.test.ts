@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { ElkLayoutEngine } from '../src/layout/elk.js';
+import { ElkLayoutEngine } from '../src/layout/elk/elk.js';
 import { createRenderer } from '../src/core.js';
 import type { PlantUmlEntity, PlantUmlModel, PlantUmlPackage, PlantUmlRelation } from '../src/foundation/model.js';
 

@@ -41,17 +41,17 @@ import type {
   ELK as ElkInstance,
   ELKConstructorArguments,
 } from 'elkjs';
-import { PlantUmlModel } from '../foundation/model.js';
-import { LayoutEngine, LayoutResult, alignRows, alignIsolatedFrames } from '../foundation/layout.js';
-import { compoundLayout, DEFAULT_LARGE_GRAPH_THRESHOLD, type StubOrbit } from './compound.js';
-import { computeLayoutMetrics, computeMaxEmptyBlockRatio } from '../metrics/layout-metrics.js';
-import { resolveLayerOrder, assignPartitions } from '../foundation/layers.js';
-import { buildElkGraph } from './elk-graph.js';
-import { clipPackageEndpoints } from './package-endpoints.js';
+import { PlantUmlModel } from '../../foundation/model.js';
+import { LayoutEngine, LayoutResult, alignRows, alignIsolatedFrames } from '../../foundation/layout.js';
+import { compoundLayout, DEFAULT_LARGE_GRAPH_THRESHOLD, type StubOrbit } from '../compound/compound.js';
+import { computeLayoutMetrics, computeMaxEmptyBlockRatio } from '../../metrics/layout-metrics.js';
+import { resolveLayerOrder, assignPartitions } from '../../foundation/layers.js';
+import { buildElkGraph } from '../graph/elk-graph.js';
+import { clipPackageEndpoints } from '../routing/package-endpoints.js';
 import { mapElkResult } from './elk-result.js';
-import { spreadParallelLanes } from './lane-spread.js';
-import { straightenTrunkDetours, liftFlushSegments, uncoilWraps } from './trunk-lanes.js';
-import { mergeFanoutTrunks } from './fanout-trunk.js';
+import { spreadParallelLanes } from '../routing/lane-spread.js';
+import { straightenTrunkDetours, liftFlushSegments, uncoilWraps } from '../routing/trunk-lanes.js';
+import { mergeFanoutTrunks } from '../routing/fanout-trunk.js';
 import { runStrategies, type LayoutStrategy } from './strategy.js';
 
 // elkjs ships a `typeof import(...)` default-export type under NodeNext; pin the

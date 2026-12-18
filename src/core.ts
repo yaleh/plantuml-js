@@ -12,7 +12,7 @@ import { parsePlantUml, parseWithDiagnostics, ENTITY_LINE, ENTITY_KEYWORD, extra
 import { LayoutEngine, LayoutResult, DetailLevel, applyDetail, fitLayoutToContent } from './foundation/layout.js';
 import { placeEdgeLabels } from './foundation/labels.js';
 import { ThemeOverrides } from './render/theme.js';
-import { ElkLayoutEngine, type ElkLayoutOptions } from './layout/elk.js';
+import { ElkLayoutEngine, type ElkLayoutOptions } from './layout/elk/elk.js';
 import {
   renderSvg,
   RenderSvgOptions,

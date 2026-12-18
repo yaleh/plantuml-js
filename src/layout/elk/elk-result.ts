@@ -4,15 +4,15 @@
  */
 
 import type { ElkNode, ElkExtendedEdge } from 'elkjs';
-import { PlantUmlModel } from '../foundation/model.js';
-import { LayoutResult, NodeLayout, EdgeLayout, PackageLayout, Point } from '../foundation/layout.js';
+import { PlantUmlModel } from '../../foundation/model.js';
+import { LayoutResult, NodeLayout, EdgeLayout, PackageLayout, Point } from '../../foundation/layout.js';
 import {
   PACKAGE_PREFIX,
   ISOLATED_PREFIX,
   packageMinWidth,
-} from './elk-graph.js';
-import { relationSemantics } from '../foundation/relation-semantics.js';
-import { edgeSectionPoints } from './edge-points.js';
+} from '../graph/elk-graph.js';
+import { relationSemantics } from '../../foundation/relation-semantics.js';
+import { edgeSectionPoints } from '../graph/edge-points.js';
 
 /**
  * INCLUDE_CHILDREN sizes a container from its content and does not honour the

@@ -17,7 +17,7 @@
 
 import { parsePlantUml } from '../src/parse/parser';
 import { applyView, transformModel } from '../src/transform/transform';
-import { ElkLayoutEngine } from '../src/layout/elk';
+import { ElkLayoutEngine } from '../src/layout/elk/elk';
 import { renderSvg } from '../src/render/svg';
 import { archguardToPlantUml, pathName, displayName } from '../src/archguard';
 

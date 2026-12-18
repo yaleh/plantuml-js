@@ -17,7 +17,7 @@ import {
   PlantUmlRelation,
   PlantUmlPackage,
   PlantUmlEntity,
-} from '../foundation/model.js';
+} from '../../foundation/model.js';
 import {
   LayoutEngine,
   LayoutResult,
@@ -27,10 +27,10 @@ import {
   PACKAGE_LABEL,
   displayName,
   estimateEntitySize,
-} from '../foundation/layout.js';
+} from '../../foundation/layout.js';
 import { getViz, GraphvizEngine } from './render-dot.js';
-import { measureTextWidth } from '../foundation/text-measure.js';
-import { relationSemantics } from '../foundation/relation-semantics.js';
+import { measureTextWidth } from '../../foundation/text-measure.js';
+import { relationSemantics } from '../../foundation/relation-semantics.js';
 
 const POINTS_PER_INCH = 72;
 const CLUSTER_PREFIX = 'cluster_';

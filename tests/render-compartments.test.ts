@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parsePlantUml } from '../src/index.js';
-import { ElkLayoutEngine } from '../src/layout/elk.js';
+import { ElkLayoutEngine } from '../src/layout/elk/elk.js';
 import { renderSvg } from '../src/render/svg.js';
 import {
   compartmentHeights,

@@ -6,8 +6,8 @@
  * bundle stays free of the Graphviz WASM.
  */
 
-import { VizLayoutEngine } from './layout/viz.js';
-import { renderDot } from './layout/render-dot.js';
+import { VizLayoutEngine } from './layout/viz/viz.js';
+import { renderDot } from './layout/viz/render-dot.js';
 import {
   createRenderer as createCoreRenderer,
   Renderer,
@@ -15,7 +15,7 @@ import {
 } from './core.js';
 
 export * from './core.js';
-export type { GraphvizEngine } from './layout/render-dot.js';
+export type { GraphvizEngine } from './layout/viz/render-dot.js';
 export { renderDot, VizLayoutEngine };
 
 /**

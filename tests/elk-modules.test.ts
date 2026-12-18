@@ -3,8 +3,8 @@ import type { ElkExtendedEdge } from 'elkjs';
 import { emptyModel, PlantUmlEntity, PlantUmlModel } from '../src/foundation/model.js';
 import type { NodeLayout, Point } from '../src/foundation/layout.js';
 import { topologicalLayerOrder } from '../src/foundation/layers.js';
-import { buildChildren } from '../src/layout/elk-graph.js';
-import { edgePoints } from '../src/layout/elk-result.js';
+import { buildChildren } from '../src/layout/graph/elk-graph.js';
+import { edgePoints } from '../src/layout/elk/elk-result.js';
 
 function entity(id: string, packageId?: string): PlantUmlEntity {
   return { id, name: id, kind: 'class', members: [], packageId };

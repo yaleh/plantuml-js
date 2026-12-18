@@ -5,10 +5,10 @@
  */
 
 import type { ElkNode, ElkExtendedEdge } from 'elkjs';
-import { PlantUmlModel, PlantUmlEntity, PlantUmlRelation } from '../foundation/model.js';
-import { PACKAGE_LABEL, estimateEntitySize } from '../foundation/layout.js';
-import { measureTextWidth } from '../foundation/text-measure.js';
-import { relationSemantics } from '../foundation/relation-semantics.js';
+import { PlantUmlModel, PlantUmlEntity, PlantUmlRelation } from '../../foundation/model.js';
+import { PACKAGE_LABEL, estimateEntitySize } from '../../foundation/layout.js';
+import { measureTextWidth } from '../../foundation/text-measure.js';
+import { relationSemantics } from '../../foundation/relation-semantics.js';
 
 export const PACKAGE_PREFIX = 'pkg::';
 /** Id prefix of the invisible container that packs a package's unconnected entities. */

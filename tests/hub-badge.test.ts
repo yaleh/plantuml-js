@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderSvg } from '../src/render/svg.js';
 import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';
-import { ElkLayoutEngine } from '../src/layout/elk.js';
+import { ElkLayoutEngine } from '../src/layout/elk/elk.js';
 import { entityTextRects, hubBadgeRect, rectsIntersect } from '../src/foundation/labels.js';
 import { LayoutResult } from '../src/foundation/layout.js';
 import { PlantUmlModel } from '../src/foundation/model.js';

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { parsePlantUml, ElkLayoutEngine, transformFullGraph } from '../src/index.js';
 import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';
-import { gridPack } from '../src/layout/compound.js';
+import { gridPack } from '../src/layout/compound/compound.js';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 

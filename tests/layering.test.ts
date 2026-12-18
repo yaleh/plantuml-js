@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ElkLayoutEngine } from '../src/layout/elk.js';
+import { ElkLayoutEngine } from '../src/layout/elk/elk.js';
 import { parsePlantUml } from '../src/parse/parser.js';
 
 /**

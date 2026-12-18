@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsePlantUml } from '../src/parse/parser.js';
-import { ElkLayoutEngine } from '../src/layout/elk.js';
+import { ElkLayoutEngine } from '../src/layout/elk/elk.js';
 import { applyView, transformModel } from '../src/transform/transform.js';
 import { transformFullGraph } from '../src/core.js';
 import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';

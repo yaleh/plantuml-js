@@ -11,7 +11,7 @@
  */
 
 import type { ElkExtendedEdge, ElkEdgeSection } from 'elkjs';
-import type { NodeLayout, Point } from '../foundation/layout.js';
+import type { NodeLayout, Point } from '../../foundation/layout.js';
 
 /** A section's start point, bend points and end point, in order. */
 export function sectionPoints(section: ElkEdgeSection): Point[] {
