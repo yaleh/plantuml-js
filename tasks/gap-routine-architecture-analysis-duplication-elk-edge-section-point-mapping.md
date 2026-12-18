@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-duplication-elk-edge-section-point-mapping
 title: "architecture-analysis: archguard duplicates group hash 4506d09f8062d301
   (80 tokens, 8 statements, 7 lines, savableLines=7) reports sectionPoints
   byte-identical at compound.ts:906-9"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
