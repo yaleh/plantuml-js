@@ -16,6 +16,7 @@ import { LayoutResult, NodeLayout, Point } from '../../foundation/layout.js';
 import { PlantUmlModel } from '../../foundation/model.js';
 import { findParallelBundles } from '../../metrics/layout-metrics.js';
 import { routeOrthogonal, RouteRequest } from './grid-router.js';
+import { dropRepeats } from './segments.js';
 
 /** Edges leaving (or entering) one side that make a group worth merging. */
 export const TRUNK_MIN_EDGES = 5;
@@ -384,10 +385,6 @@ function clearOfNodes(points: Point[], edge: { source: string; target: string },
     }
   }
   return true;
-}
-
-function dropRepeats(points: Point[]): Point[] {
-  return points.filter((p, i) => i === 0 || Math.abs(p.x - points[i - 1].x) > 1e-6 || Math.abs(p.y - points[i - 1].y) > 1e-6);
 }
 
 function dropCollinear(points: Point[]): Point[] {

@@ -9,6 +9,7 @@
  */
 
 import { LayoutResult, Point } from '../../foundation/layout.js';
+import { dropRepeats } from './segments.js';
 
 /** Segments closer than this on the cross axis are one lane cluster (just above PARALLEL_PROXIMITY). */
 const CLUSTER_DISTANCE = 10;
@@ -55,16 +56,6 @@ export function spreadParallelLanes(layout: LayoutResult): LayoutResult {
   }
   if (!changed) return layout;
   return { ...layout, edges: layout.edges.map((e, i) => ({ ...e, points: polylines[i] })) };
-}
-
-/** Copy of `points` without consecutive duplicates (zero-length segments). */
-function dropRepeats(points: Point[]): Point[] {
-  const out: Point[] = [];
-  for (const p of points) {
-    const last = out[out.length - 1];
-    if (!last || Math.abs(last.x - p.x) > 1e-6 || Math.abs(last.y - p.y) > 1e-6) out.push({ ...p });
-  }
-  return out.length >= 2 || points.length < 2 ? out : points.map((p) => ({ ...p }));
 }
 
 function collectSegments(polylines: Point[][], horizontal: boolean): Seg[] {
