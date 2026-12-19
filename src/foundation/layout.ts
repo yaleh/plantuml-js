@@ -143,6 +143,15 @@ export const PACKAGE_LABEL = {
   tabPadding: 8,
 } as const;
 
+/**
+ * Minimum package frame width that keeps the label tab readable: the tab text at
+ * [[PACKAGE_LABEL]]'s font size, its padding, and the frame's inner margin.
+ * One definition, because every layout engine and the renderer size the same tab.
+ */
+export function packageMinWidth(name: string): number {
+  return measureTextWidth(name, PACKAGE_LABEL.fontSize) + PACKAGE_LABEL.tabPadding + 20;
+}
+
 /** Spacing grid (px). Entity box sizes snap up to a multiple of it. */
 export const GRID = 8;
 

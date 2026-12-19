@@ -6,8 +6,7 @@
 
 import type { ElkNode, ElkExtendedEdge } from 'elkjs';
 import { PlantUmlModel, PlantUmlEntity, PlantUmlRelation } from '../../foundation/model.js';
-import { PACKAGE_LABEL, estimateEntitySize } from '../../foundation/layout.js';
-import { measureTextWidth } from '../../foundation/text-measure.js';
+import { PACKAGE_LABEL, estimateEntitySize, packageMinWidth } from '../../foundation/layout.js';
 import { relationSemantics } from '../../foundation/relation-semantics.js';
 
 export const PACKAGE_PREFIX = 'pkg::';
@@ -18,10 +17,8 @@ const ISOLATED_PACK_MIN = 3;
 /** ...and only once laid side by side they would be wider than this (px). */
 const ISOLATED_ROW_MAX_WIDTH = 2000;
 
-/** Minimum frame width that keeps the package label tab readable. */
-export function packageMinWidth(name: string): number {
-  return measureTextWidth(name, PACKAGE_LABEL.fontSize) + PACKAGE_LABEL.tabPadding + 20;
-}
+/** One definition for every package frame: [[../../foundation/layout.packageMinWidth]]. */
+export { packageMinWidth };
 
 /** Source endpoint of the edge *as laid out* (reversed for inheritance/implementation). */
 export function layoutSource(relation: PlantUmlRelation): string {
