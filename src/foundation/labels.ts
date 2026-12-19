@@ -10,8 +10,11 @@
 
 import { PlantUmlModel, PlantUmlEntity } from './model.js';
 import { LayoutResult, NodeLayout, METRICS, Point, displayName } from './layout.js';
-import { nodeRect, Rect } from './edge-router.js';
+import { nodeRect } from './edge-router.js';
+import { Rect, rectsIntersect } from './rect.js';
 import { measureTextWidth } from './text-measure.js';
+
+export { rectsIntersect } from './rect.js';
 
 export const EDGE_LABEL_FONT_SIZE = 11;
 const EDGE_LABEL_PAD_X = 3;
@@ -58,15 +61,6 @@ export function entityTextRects(entity: PlantUmlEntity, node: NodeLayout): Rect[
     });
   });
   return rects;
-}
-
-export function rectsIntersect(a: Rect, b: Rect): boolean {
-  return (
-    a.x < b.x + b.width &&
-    b.x < a.x + a.width &&
-    a.y < b.y + b.height &&
-    b.y < a.y + a.height
-  );
 }
 
 /** Same-text labels sharing a source (or target) and the other end's package collapse to one. */

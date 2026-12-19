@@ -11,14 +11,14 @@
 
 import { PlantUmlModel } from '../foundation/model.js';
 import { LayoutResult, EdgeLayout, METRICS, PACKAGE_LABEL, Point, displayName } from '../foundation/layout.js';
-import { countEdgeBoxIntersections, countNonOrthogonalSegments, nodeRect, Rect } from '../foundation/edge-router.js';
+import { countEdgeBoxIntersections, countNonOrthogonalSegments, nodeRect } from '../foundation/edge-router.js';
+import { Rect, rectsIntersect } from '../foundation/rect.js';
 import { measureTextWidth } from '../foundation/text-measure.js';
 import {
   entityTextRects,
   hubBadgeRect,
   placeEdgeLabels,
   rectHitsOtherEdge,
-  rectsIntersect,
 } from '../foundation/labels.js';
 
 export interface LayoutMetrics {
@@ -490,15 +490,6 @@ function countTextOverflow(model: PlantUmlModel, layout: LayoutResult): number {
   return count;
 }
 
-function rectsOverlap(a: Rect, b: Rect): boolean {
-  return (
-    a.x < b.x + b.width &&
-    b.x < a.x + a.width &&
-    a.y < b.y + b.height &&
-    b.y < a.y + a.height
-  );
-}
-
 /**
  * A package's label tab is drawn at its top-left corner. It is counted when it
  * overlaps an entity or sub-package frame inside the package, or when the tab
@@ -527,13 +518,13 @@ function countLabelOverlap(model: PlantUmlModel, layout: LayoutResult): number {
       if (bad) break;
       if (entity.packageId !== pkg.id) continue;
       const node = nodes.get(entity.id);
-      if (node && rectsOverlap(tab, nodeRect(node))) bad = true;
+      if (node && rectsIntersect(tab, nodeRect(node))) bad = true;
     }
     for (const child of model.packages) {
       if (bad) break;
       if (child.parentId !== pkg.id) continue;
       const childFrame = frames.get(child.id);
-      if (childFrame && rectsOverlap(tab, childFrame)) bad = true;
+      if (childFrame && rectsIntersect(tab, childFrame)) bad = true;
     }
     if (bad) count++;
   }

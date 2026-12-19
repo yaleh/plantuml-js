@@ -6,6 +6,7 @@
  */
 
 import { PlantUmlModel, PlantUmlEntity, PlantUmlMember } from './model.js';
+import { Rect, rectsIntersect } from './rect.js';
 import { measureTextWidth, MONOSPACE_FONT_SIZE } from './text-measure.js';
 
 export interface Point {
@@ -355,7 +356,7 @@ export function alignRows(model: PlantUmlModel, layout: LayoutResult): LayoutRes
       if (dy === 0) continue;
       // Moving up must not run the box into another node or a foreign edge.
       const next = { x: node.x, y: top, width: node.width, height: node.height };
-      if (layout.nodes.some((o) => o !== node && boxesOverlap(next, o))) continue;
+      if (layout.nodes.some((o) => o !== node && rectsIntersect(next, o))) continue;
       if (
         edges.some(
           (e) => e.source !== node.id && e.target !== node.id && polylineHitsBox(e.points, next),
@@ -448,7 +449,7 @@ export function alignIsolatedFrames(model: PlantUmlModel, layout: LayoutResult):
       ...rootFrames.filter((g) => g !== frame),
       ...layout.nodes.filter((n) => !memberNodes.includes(n)),
     ];
-    if (others.some((o) => boxesOverlap(moved, o))) continue;
+    if (others.some((o) => rectsIntersect(moved, o))) continue;
     if ((layout.edges ?? []).some((e) => polylineHitsBox(e.points, moved))) continue;
     for (const n of memberNodes) n.y += dy;
     for (const f of memberFrames) f.y += dy;
@@ -468,19 +469,8 @@ function isOrthogonal(points: Point[]): boolean {
 /** Row alignment is skipped above this size (its blocking checks are O(n·m)). */
 const ALIGN_MAX_ENTITIES = 150;
 
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-function boxesOverlap(a: Box, b: Box): boolean {
-  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-}
-
 /** True when any segment's bounding box crosses the box interior. */
-function polylineHitsBox(points: Point[], box: Box): boolean {
+function polylineHitsBox(points: Point[], box: Rect): boolean {
   for (let i = 0; i + 1 < points.length; i++) {
     const a = points[i];
     const b = points[i + 1];

@@ -6,13 +6,9 @@
  */
 
 import { EdgeLayout, NodeLayout, Point } from './layout.js';
+import { Rect } from './rect.js';
 
-export interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+export type { Rect } from './rect.js';
 
 export function nodeRect(node: NodeLayout): Rect {
   return { x: node.x, y: node.y, width: node.width, height: node.height };
