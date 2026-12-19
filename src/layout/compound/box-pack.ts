@@ -10,8 +10,7 @@
  */
 
 import type { ElkNode } from 'elkjs';
-import { PACKAGE_LABEL, type Point } from '../../foundation/layout.js';
-import { measureTextWidth } from '../../foundation/text-measure.js';
+import { packageMinWidth, type Point } from '../../foundation/layout.js';
 import {
   runPlacementStrategies,
   type BoxPlacementContext,
@@ -38,10 +37,8 @@ const DENSE_SHELF_ASPECT_SCALE = 0.6;
 /** Node gap inside packed blocks of a dense (very large) graph; leaves one routing lane. */
 const DENSE_NODE_SPACING = 36;
 
-/** Minimum frame width that keeps the package label tab readable. */
-export function packageMinWidth(name: string): number {
-  return measureTextWidth(name, PACKAGE_LABEL.fontSize) + PACKAGE_LABEL.tabPadding + 20;
-}
+/** One definition for every package frame: [[../../foundation/layout.packageMinWidth]]. */
+export { packageMinWidth };
 
 /**
  * Shelf-pack `children` row by row in `order`, choosing the row width whose

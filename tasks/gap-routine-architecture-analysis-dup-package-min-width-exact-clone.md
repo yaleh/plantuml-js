@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-package-min-width-exact-clone
 title: "architecture-analysis: Byte-identical exported packageMinWidth
   (measureTextWidth(name, PACKAGE_LABEL.fontSize) + PACKAGE_LABEL.tabPadding +
   20) in two sibling layout packages, both"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
