@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-aabb-overlap-three-copies
 title: "architecture-analysis: Byte-identical AABB overlap predicate exists 3x;
   layout-metrics.ts:21 already imports rectsIntersect yet redefines it as
   rectsOverlap at :493, and foundation"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
