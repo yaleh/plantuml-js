@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-drop-repeats-two-implementations
 title: "architecture-analysis: Two private implementations of the same
   zero-length-segment filter with 1e-6 tolerance in the same routing package;
   both are unexported 3-5 line helpers, so "
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
