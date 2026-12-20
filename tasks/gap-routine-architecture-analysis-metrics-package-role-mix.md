@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-metrics-package-role-mix
 title: "architecture-analysis: src/metrics/layout-metrics.ts is a single-file
   package (1 file, 940 lines, 19 exports, fanOut=79 vs fanIn=6) mixing layout
   measurement (computeLayoutMetrics:"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
