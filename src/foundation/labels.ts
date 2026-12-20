@@ -10,7 +10,7 @@
 
 import { PlantUmlModel, PlantUmlEntity } from './model.js';
 import { LayoutResult, NodeLayout, METRICS, Point, displayName } from './layout.js';
-import { nodeRect } from './edge-router.js';
+import { clipSegmentToRect, nodeRect } from './edge-router.js';
 import { Rect, rectsIntersect } from './rect.js';
 import { measureTextWidth } from './text-measure.js';
 
@@ -72,30 +72,9 @@ const PLAIN_LABEL_HEIGHT = 14;
 /** Gap between a beside-the-line label and the line. */
 const LABEL_SIDE_GAP = 2;
 
-/** True when the segment ab touches the rectangle (Liang–Barsky clip). */
+/** True when the segment ab touches the rectangle (Liang–Barsky clip; boundary touches count). */
 export function segmentIntersectsRect(a: Point, b: Point, r: Rect): boolean {
-  let t0 = 0;
-  let t1 = 1;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const clip = (p: number, q: number): boolean => {
-    if (p === 0) return q >= 0;
-    const t = q / p;
-    if (p < 0) {
-      if (t > t1) return false;
-      if (t > t0) t0 = t;
-    } else {
-      if (t < t0) return false;
-      if (t < t1) t1 = t;
-    }
-    return true;
-  };
-  return (
-    clip(-dx, a.x - r.x) &&
-    clip(dx, r.x + r.width - a.x) &&
-    clip(-dy, a.y - r.y) &&
-    clip(dy, r.y + r.height - a.y)
-  );
+  return clipSegmentToRect(a, b, r) !== null;
 }
 
 /** Edge ids (`rel-<i>`) of every segment of every edge other than `ownId` that crosses `rect`. */

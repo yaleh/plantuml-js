@@ -38,14 +38,31 @@ Extract one createUnionFind(parent)/findRoot helper into a foundation leaf (src/
 - recorded_at: 2026-12-20T11:17:38.756Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-union-find-find-two-implementations`（routine `architecture-analysis`，runId `architecture-analysis-1797765458756`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-union-find-find-two-implementations`（routine `architecture-analysis`，runId `architecture-analysis-1797765458756`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 处置结论
+- 结论：修掉（单一 union-find 实现，非「已注意到」；finding 原文见 `.quay/routine-findings.jsonl`，runId `architecture-analysis-1797765458756`）
+- 改动：新增 foundation 叶子模块 `src/foundation/union-find.ts`（`createUnionFind(size)`，路径折半 `find` + `union`）；`clusterSegments`（`src/layout/routing/lane-spread.ts`）与 `combsAmong`（`src/metrics/layout-metrics.ts`）改为委托它，两处各自内联的 `parent`/`find` 闭包删除
+- 无新包边：两个消费者本已 import `foundation/*`，新模块无任何 import（不构成目录 SCC）
+- 单实现读数：`grep -rn 'parent\[parent\[' src` = 1 行（`src/foundation/union-find.ts:23`）
+- 提交：任务分支 `aa42d11`（`foundation: one path-halving union-find for lane clusters and bundle combs`）
+
+## 验证记录
+- `npx tsc -p tsconfig.test.json` → exit 0
+- 相关测试 9 文件 62/62 通过（`tests/union-find.test.ts` 5、`trunk-lanes` 3、`layout-metrics` 31、`label-dedupe` 2、`fanout-trunk` 5、`gutter-routing` 2、`grid-columns` 4、`cross-package-routing` 5、`layout-foundation` 5）
+- archguard `archguard_detect_duplicates`（src, includeTests=false, scannedFunctions=820）在 worktree 上实跑：
+  - L_D archguard duplicates: groups=0 (minStatements=6, minTokens=50)
+  - L_D archguard duplicates: groups=0 (minStatements=3, minTokens=30)
+  - 即 finding 原文「默认阈值 0 组、3/30 可见」在修复后两个阈值都为 0 组
 
 ## Touches
 - `src/layout/routing/lane-spread.ts`
 - `src/metrics/layout-metrics.ts`
+- `src/foundation/union-find.ts`
+- `tests/union-find.test.ts`
 - `tasks/gap-routine-architecture-analysis-dup-union-find-find-two-implementations.md`
