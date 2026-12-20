@@ -38,12 +38,24 @@ Introduce one clipSegmentToRect(a,b,rect) in src/foundation/edge-router.ts retur
 - recorded_at: 2026-12-20T11:17:38.756Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-segment-rect-clipping`（routine `architecture-analysis`，runId `architecture-analysis-1797765458756`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-segment-rect-clipping`（routine `architecture-analysis`，runId `architecture-analysis-1797765458756`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 处置结论
+- 结论：修掉（单一裁剪实现，非「已注意到」；finding 原文见 `.quay/routine-findings.jsonl:208`）
+- 改动：`src/foundation/edge-router.ts` 新增唯一 `clipSegmentToRect(a, b, rect)`（Liang–Barsky，返回 t0/t1 span，边界接触含入、未命中返回 null）；同文件的 `segmentCrossesRect` 与 `src/foundation/labels.ts` 的 `segmentIntersectsRect` 都改为委托它（后者保留「边界接触算相交」，前者保留中点严格内部守卫）
+- 单实现读数：`grep -rn 'let t0 = 0' src` = 1 行（`src/foundation/edge-router.ts:35`）
+- 提交：任务分支 `4a1aee2`（`foundation: one Liang-Barsky clip for segment/rect predicates`）
+
+## 验证记录
+- `npx tsc -p tsconfig.test.json` → exit 0
+- 相关 foundation 测试 10 文件 78/78 通过（relations / cross-package-routing / overview-labels / edge-label-halo / hub-badge / label-dedupe / layout-metrics / edge-reduction / edge-points / viewbox-edge-bounds）
+- 临时差分测试（已删除、未提交）：边界接触、端点在边上、内部穿越、未命中、角接触五种形态逐一断言；另对 20,000 组随机线段×矩形做新旧实现差分，`segmentIntersectsRect` / `segmentCrossesRect` 与重构前逐例一致，且 `clipSegmentToRect` 返回 null 当且仅当旧 `segmentIntersectsRect` 为 false
+该轴仍暗,理由:本任务只收敛 foundation 内的 Liang-Barsky 裁剪实现，重复度（L_D）数值读数由 architecture-analysis 探针在例行轮次产出，本轮未重跑扫描
 
 ## Touches
 - `src/foundation/labels.ts`
