@@ -14,45 +14,58 @@ export function nodeRect(node: NodeLayout): Rect {
   return { x: node.x, y: node.y, width: node.width, height: node.height };
 }
 
-/**
- * True when the open segment a→b passes through the *interior* of `rect`
- * (boundary touches and corner grazes do not count as "passing through").
- */
-export function segmentCrossesRect(a: Point, b: Point, rect: Rect): boolean {
-  const minX = rect.x;
-  const minY = rect.y;
-  const maxX = rect.x + rect.width;
-  const maxY = rect.y + rect.height;
+/** The parameter span `[t0, t1]` of a segment inside a rectangle, both in 0..1. */
+export interface ClipSpan {
+  t0: number;
+  t1: number;
+}
 
+/**
+ * Liang–Barsky clip of the segment a→b against `rect`: the parameter span
+ * `[t0, t1]` the segment spends inside the closed rectangle, or `null` when it
+ * misses. Boundary touches count as inside, so a segment touching a corner
+ * yields a degenerate span with `t0 === t1`.
+ */
+export function clipSegmentToRect(a: Point, b: Point, rect: Rect): ClipSpan | null {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const p = [-dx, dx, -dy, dy];
-  const q = [a.x - minX, maxX - a.x, a.y - minY, maxY - a.y];
+  const q = [a.x - rect.x, rect.x + rect.width - a.x, a.y - rect.y, rect.y + rect.height - a.y];
 
   let t0 = 0;
   let t1 = 1;
   for (let i = 0; i < 4; i++) {
     if (p[i] === 0) {
-      if (q[i] < 0) return false;
+      if (q[i] < 0) return null;
     } else {
       const t = q[i] / p[i];
       if (p[i] < 0) {
-        if (t > t1) return false;
+        if (t > t1) return null;
         if (t > t0) t0 = t;
       } else {
-        if (t < t0) return false;
+        if (t < t0) return null;
         if (t < t1) t1 = t;
       }
     }
   }
-  if (t0 >= t1) return false;
+  if (t0 > t1) return null;
+  return { t0, t1 };
+}
+
+/**
+ * True when the open segment a→b passes through the *interior* of `rect`
+ * (boundary touches and corner grazes do not count as "passing through").
+ */
+export function segmentCrossesRect(a: Point, b: Point, rect: Rect): boolean {
+  const span = clipSegmentToRect(a, b, rect);
+  if (!span || span.t0 >= span.t1) return false;
 
   // The clip span must cross the interior, not merely graze a boundary.
   const mid = {
-    x: a.x + dx * ((t0 + t1) / 2),
-    y: a.y + dy * ((t0 + t1) / 2),
+    x: a.x + (b.x - a.x) * ((span.t0 + span.t1) / 2),
+    y: a.y + (b.y - a.y) * ((span.t0 + span.t1) / 2),
   };
-  return mid.x > minX && mid.x < maxX && mid.y > minY && mid.y < maxY;
+  return mid.x > rect.x && mid.x < rect.x + rect.width && mid.y > rect.y && mid.y < rect.y + rect.height;
 }
 
 /**
