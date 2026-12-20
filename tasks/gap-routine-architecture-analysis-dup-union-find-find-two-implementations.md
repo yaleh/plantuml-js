@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-union-find-find-two-implementations
 title: "architecture-analysis: archguard duplicates group hash 90643c7ce08db450
   (42 tokens, 3 statements, savableLines=4) is the same path-halving union-find
   find closure over a parent ind"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
