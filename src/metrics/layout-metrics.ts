@@ -13,6 +13,7 @@ import { PlantUmlModel } from '../foundation/model.js';
 import { LayoutResult, EdgeLayout, METRICS, PACKAGE_LABEL, Point, displayName } from '../foundation/layout.js';
 import { countEdgeBoxIntersections, countNonOrthogonalSegments, nodeRect } from '../foundation/edge-router.js';
 import { Rect, rectsIntersect } from '../foundation/rect.js';
+import { createUnionFind } from '../foundation/union-find.js';
 import { measureTextWidth } from '../foundation/text-measure.js';
 import {
   entityTextRects,
@@ -859,11 +860,7 @@ function combsAmong(polylines: Point[][]): number[][] {
       });
     }
   });
-  const parent = polylines.map((_, i) => i);
-  const find = (i: number): number => {
-    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
-    return i;
-  };
+  const { find, union } = createUnionFind(polylines.length);
   for (let i = 0; i < segs.length; i++) {
     for (let j = i + 1; j < segs.length; j++) {
       const s = segs[i];
@@ -872,7 +869,7 @@ function combsAmong(polylines: Point[][]): number[][] {
       const lateral = Math.abs(s.c - t.c);
       if (lateral < COINCIDENT_DISTANCE || lateral > BUNDLE_LATERAL_DISTANCE) continue;
       if (Math.min(s.hi, t.hi) - Math.max(s.lo, t.lo) < BUNDLE_MIN_RUN) continue;
-      parent[find(s.edge)] = find(t.edge);
+      union(s.edge, t.edge);
     }
   }
   const comps = new Map<number, number[]>();
