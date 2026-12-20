@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-segment-rect-clipping
 title: "architecture-analysis: Liang-Barsky segment/rect clipping is implemented
   twice inside foundation: segmentIntersectsRect
   (src/foundation/labels.ts:76-99, boundary-inclusive clip clo"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
