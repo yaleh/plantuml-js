@@ -35,7 +35,7 @@
  * ES modules without a TS loader.
  */
 
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -47,9 +47,8 @@ import {
 } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, basename, extname } from 'node:path';
-import { promisify } from 'node:util';
-import { execFile } from 'node:child_process';
 import { measureSvgTextOverflow } from './measure-svg-text.mjs';
+import { screenshot, rawShotArgs } from './chrome.mjs';
 import { writeTiles } from './tile-png.mjs';
 import {
   compareToBaseline,
@@ -108,70 +107,6 @@ const engines = {
 const renderViaPipeline = (parsed, engineName, view) =>
   renderDetailed(parsed, { layout: engines[engineName](), view });
 
-// ── chrome resolution (PNG conversion) ─────────────────────────────────────
-let chromeBinCache;
-function chromeBin() {
-  if (chromeBinCache) return chromeBinCache;
-  const candidates = [
-    process.env.CHROME_BIN,
-    'google-chrome',
-    'google-chrome-stable',
-    'chromium',
-    'chromium-browser',
-    'chrome',
-  ].filter(Boolean);
-  for (const candidate of candidates) {
-    try {
-      execFileSync(candidate, ['--version'], { stdio: 'ignore' });
-      chromeBinCache = candidate;
-      return candidate;
-    } catch {
-      // try the next candidate
-    }
-  }
-  throw new Error(
-    'no headless Chrome binary found (set CHROME_BIN or install chromium)',
-  );
-}
-
-/** Canvases above this many pixels are not rasterised: headless Chrome is OOM-killed on them. */
-const MAX_PNG_PIXELS = 100e6;
-
-/** Returns true when a PNG was written, false when the canvas was too large to rasterise. */
-function screenshot(svgPath, pngPath, width, height) {
-  const pixels = Math.ceil(width) * Math.ceil(height);
-  if (pixels > MAX_PNG_PIXELS) {
-    console.log(
-      `skipping PNG for ${basename(svgPath)}: ${round(pixels / 1e6)} MP exceeds the ${MAX_PNG_PIXELS / 1e6} MP limit (SVG still written)`,
-    );
-    return false;
-  }
-  rawShotArgs(svgPath, pngPath, width, height).run();
-  return true;
-}
-
-/** Builds the headless-Chrome invocation; `run()` is sync, `runAsync()` for parallel tiling. */
-function rawShotArgs(svgPath, pngPath, width, height) {
-  const bin = chromeBin();
-  const w = Math.max(1, Math.ceil(width));
-  const h = Math.max(1, Math.ceil(height));
-  const url = pathToFileURL(svgPath).href;
-  const args = [
-    '--headless',
-    '--disable-gpu',
-    '--no-sandbox',
-    '--hide-scrollbars',
-    '--force-device-scale-factor=1',
-    `--window-size=${w},${h}`,
-    `--screenshot=${pngPath}`,
-    url,
-  ];
-  return {
-    run: () => execFileSync(bin, args, { stdio: ['ignore', 'ignore', 'pipe'] }),
-    runAsync: () => promisify(execFile)(bin, args, { maxBuffer: 1 << 20 }),
-  };
-}
-
 // ── sample mode: tiered manifest ───────────────────────────────────────────
 if (samplesMode) {
   const code = await runSamples();
@@ -198,7 +133,7 @@ async function runSamples() {
       const svgPath = join(renderedDir, svgName);
       writeFileSync(svgPath, svg);
 
-      // XL-size canvases are never rasterised whole (see MAX_PNG_PIXELS); tiles cover them.
+      // XL-size canvases are never rasterised whole (see MAX_PNG_PIXELS in chrome.mjs); tiles cover them.
       const wrotePng = screenshot(svgPath, join(renderedDir, pngName), layout.width, layout.height);
       metrics.chromeTextOverflow = await measureSvgTextOverflow(svgPath);
 

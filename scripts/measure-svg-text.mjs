@@ -28,34 +28,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromeBin } from './chrome.mjs';
 
 /** Horizontal padding on each side of an entity box (`METRICS.paddingX`). */
 const PADDING_X = 10;
-
-let chromeBinCache;
-function chromeBin() {
-  if (chromeBinCache) return chromeBinCache;
-  const candidates = [
-    process.env.CHROME_BIN,
-    'google-chrome',
-    'google-chrome-stable',
-    'chromium',
-    'chromium-browser',
-    'chrome',
-  ].filter(Boolean);
-  for (const candidate of candidates) {
-    try {
-      execFileSync(candidate, ['--version'], { stdio: 'ignore' });
-      chromeBinCache = candidate;
-      return candidate;
-    } catch {
-      // try the next candidate
-    }
-  }
-  throw new Error(
-    'no headless Chrome binary found (set CHROME_BIN or install chromium)',
-  );
-}
 
 /** Measure one SVG file; returns the number of overflowing entity text lines. */
 export async function measureSvgTextOverflow(svgPath) {

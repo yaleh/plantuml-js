@@ -22,15 +22,17 @@
  *     headless-Chrome rasterisation varies subtly across machines/fonts, so an
  *     image byte-diff would false-positive in CI.
  *
- * The headless-Chrome screenshot helper mirrors render-samples.mjs on purpose
- * (docs generation stays independent of the quality gate's CLI flags).
+ * The headless-Chrome resolution and screenshot helper are shared with the
+ * quality gate — both import `./chrome.mjs` (see that module), so the flag list
+ * and PNG-size guard live in exactly one place.
  */
 
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { dirname, join, basename } from 'node:path';
+import { dirname, join } from 'node:path';
 import { filterPackagesMatching } from './samples-lib.mjs';
+import { screenshot } from './chrome.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imgDir = join(root, 'docs', 'img');
@@ -59,62 +61,6 @@ function resolveSource(name) {
     if (existsSync(candidate)) return candidate;
   }
   throw new Error(`gallery source not found: ${name}`);
-}
-
-// ── headless-Chrome resolution (PNG conversion) ─────────────────────────────
-let chromeBinCache;
-function chromeBin() {
-  if (chromeBinCache) return chromeBinCache;
-  const candidates = [
-    process.env.CHROME_BIN,
-    'google-chrome',
-    'google-chrome-stable',
-    'chromium',
-    'chromium-browser',
-    'chrome',
-  ].filter(Boolean);
-  for (const candidate of candidates) {
-    try {
-      execFileSync(candidate, ['--version'], { stdio: 'ignore' });
-      chromeBinCache = candidate;
-      return candidate;
-    } catch {
-      // try the next candidate
-    }
-  }
-  throw new Error('no headless Chrome binary found (set CHROME_BIN or install chromium)');
-}
-
-/** Canvases above this many pixels are not rasterised (mirrors render-samples.mjs). */
-const MAX_PNG_PIXELS = 100e6;
-
-/** Returns true when a PNG was written, false when the canvas was too large to rasterise. */
-function screenshot(svgPath, pngPath, width, height) {
-  const pixels = Math.ceil(width) * Math.ceil(height);
-  if (pixels > MAX_PNG_PIXELS) {
-    console.log(
-      `skipping PNG for ${basename(svgPath)}: ${Math.round(pixels / 1e6)} MP exceeds the ${MAX_PNG_PIXELS / 1e6} MP limit (SVG still written)`,
-    );
-    return false;
-  }
-  const bin = chromeBin();
-  const w = Math.max(1, Math.ceil(width));
-  const h = Math.max(1, Math.ceil(height));
-  execFileSync(
-    bin,
-    [
-      '--headless',
-      '--disable-gpu',
-      '--no-sandbox',
-      '--hide-scrollbars',
-      '--force-device-scale-factor=1',
-      `--window-size=${w},${h}`,
-      `--screenshot=${pngPath}`,
-      pathToFileURL(svgPath).href,
-    ],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
-  );
-  return true;
 }
 
 // ── render ──────────────────────────────────────────────────────────────────
