@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-chrome-helper-triplicated
 title: "architecture-analysis: chromeBin() is byte-identical in 3 scripts
   (extracted bodies diff only by one reflowed throw new Error(...)); the
   headless-Chrome flag list (--headless/--dis"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
