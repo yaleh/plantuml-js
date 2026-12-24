@@ -15,6 +15,7 @@
 import { LayoutResult, NodeLayout, Point } from '../../foundation/layout.js';
 import { PlantUmlModel } from '../../foundation/model.js';
 import { findParallelBundles } from '../../foundation/bundling.js';
+import { axisSegments, polylineRunsInsideRect, segmentsCross, spanOverlap } from '../../foundation/segments.js';
 import { routeOrthogonal, RouteRequest } from './grid-router.js';
 import { dropRepeats } from './segments.js';
 
@@ -305,7 +306,7 @@ function quality(
     const ends = [layout.nodes.find((n) => n.id === edge.source), layout.nodes.find((n) => n.id === edge.target)];
     for (const f of frameRects) {
       const own = ends.some((n) => n && n.x + n.width / 2 > f.x && n.x + n.width / 2 < f.x + f.width && n.y + n.height / 2 > f.y && n.y + n.height / 2 < f.y + f.height);
-      if (!own && polylineRunsInsideRect(group[k], f)) frames++;
+      if (!own && polylineRunsInsideRect(group[k], f, 4)) frames++;
     }
   });
   let crowding = 0;
@@ -321,16 +322,10 @@ function segs(points: Point[]): [Point, Point][] {
 
 function polylineCrossings(a: Point[], b: Point[]): number {
   let n = 0;
-  for (const [p, q] of segs(a)) {
-    for (const [r, t] of segs(b)) {
-      const pv = Math.abs(p.x - q.x) < 1e-6;
-      const rv = Math.abs(r.x - t.x) < 1e-6;
-      if (pv === rv) continue;
-      const [v0, v1, h0, h1] = pv ? [p, q, r, t] : [r, t, p, q];
-      if (
-        v0.x > Math.min(h0.x, h1.x) + 1e-6 && v0.x < Math.max(h0.x, h1.x) - 1e-6 &&
-        h0.y > Math.min(v0.y, v1.y) + 1e-6 && h0.y < Math.max(v0.y, v1.y) - 1e-6
-      ) n++;
+  for (const s of axisSegments(a)) {
+    for (const t of axisSegments(b)) {
+      if (s.horizontal === t.horizontal) continue;
+      if (segmentsCross(s.a, s.b, t.a, t.b)) n++;
     }
   }
   return n;
@@ -348,21 +343,10 @@ function crowdedSegments(a: Point[], b: Point[]): number {
       if (lateral > CROWD_DISTANCE) continue;
       const [a0, a1] = horizontal ? [p.x, q.x] : [p.y, q.y];
       const [b0, b1] = horizontal ? [r.x, t.x] : [r.y, t.y];
-      if (Math.min(Math.max(a0, a1), Math.max(b0, b1)) - Math.max(Math.min(a0, a1), Math.min(b0, b1)) >= 20) n++;
+      if (spanOverlap(Math.min(a0, a1), Math.max(a0, a1), Math.min(b0, b1), Math.max(b0, b1)) >= 20) n++;
     }
   }
   return n;
-}
-
-function polylineRunsInsideRect(points: Point[], r: { x: number; y: number; width: number; height: number }): boolean {
-  for (const [a, b] of segs(points)) {
-    if (Math.abs(a.y - b.y) < 1e-6) {
-      if (a.y > r.y && a.y < r.y + r.height && Math.min(Math.max(a.x, b.x), r.x + r.width) - Math.max(Math.min(a.x, b.x), r.x) >= 4) return true;
-    } else if (Math.abs(a.x - b.x) < 1e-6) {
-      if (a.x > r.x && a.x < r.x + r.width && Math.min(Math.max(a.y, b.y), r.y + r.height) - Math.max(Math.min(a.y, b.y), r.y) >= 4) return true;
-    }
-  }
-  return false;
 }
 
 /** True when no segment of `points` passes through a node other than the edge's own endpoints. */

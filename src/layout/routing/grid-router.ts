@@ -15,6 +15,7 @@
  */
 
 import type { NodeLayout, Point } from '../../foundation/layout.js';
+import { axisSegments } from '../../foundation/segments.js';
 
 export interface RouteRequest {
   id: string;
@@ -568,12 +569,7 @@ function crossingCounts(lines: Point[][], fixed: Point[][]): number[] {
   }
   const segs: Seg[] = [];
   const add = (pts: Point[], owner: number): void => {
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const a = pts[i];
-      const b = pts[i + 1];
-      if (Math.abs(a.y - b.y) < 1e-6) segs.push({ owner, horizontal: true, c: a.y, lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x) });
-      else if (Math.abs(a.x - b.x) < 1e-6) segs.push({ owner, horizontal: false, c: a.x, lo: Math.min(a.y, b.y), hi: Math.max(a.y, b.y) });
-    }
+    for (const s of axisSegments(pts)) segs.push({ owner, horizontal: s.horizontal, c: s.c, lo: s.lo, hi: s.hi });
   };
   lines.forEach((pts, i) => add(pts, i));
   fixed.forEach((pts) => add(pts, -1));
@@ -581,6 +577,10 @@ function crossingCounts(lines: Point[][], fixed: Point[][]): number[] {
   const verticals = segs.filter((s) => !s.horizontal);
   const counts = lines.map(() => 0);
   for (const v of verticals) {
+    // Specialised over the shared span test: the sweep only needs "is the other
+    // segment's fixed coordinate strictly inside this segment's extent", so the
+    // horizontals are sorted by `c` and scanned between the two bounds instead
+    // of comparing every horizontal/vertical pair.
     // First horizontal with c > v.lo (binary search), then scan while c < v.hi.
     let lo = 0;
     let hi = horizontals.length;

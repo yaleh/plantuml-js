@@ -10,6 +10,7 @@
 
 import { LayoutResult, Point } from '../../foundation/layout.js';
 import { createUnionFind } from '../../foundation/union-find.js';
+import { spanOverlap } from '../../foundation/segments.js';
 import { dropRepeats } from './segments.js';
 
 /** Segments closer than this on the cross axis are one lane cluster (just above PARALLEL_PROXIMITY). */
@@ -99,7 +100,7 @@ function withoutMergedTrunks(segs: Seg[], ends: [string, string][]): Seg[] {
     for (let y = x + 1; y < order.length && order[y].c - order[x].c < 0.5; y++) {
       const s = order[x];
       const t = order[y];
-      if (s.edge === t.edge || Math.min(s.hi, t.hi) - Math.max(s.lo, t.lo) <= 1) continue;
+      if (s.edge === t.edge || spanOverlap(s.lo, s.hi, t.lo, t.hi) <= 1) continue;
       const [sa, sb] = ends[s.edge];
       const [ta, tb] = ends[t.edge];
       if (sa === ta || sb === tb) {
@@ -121,7 +122,7 @@ function clusterSegments(segs: Seg[]): Seg[][] {
       const t = segs[order[y]];
       if (t.c - s.c >= CLUSTER_DISTANCE) break;
       if (s.edge === t.edge) continue;
-      if (Math.min(s.hi, t.hi) - Math.max(s.lo, t.lo) > 1) union(order[x], order[y]);
+      if (spanOverlap(s.lo, s.hi, t.lo, t.hi) > 1) union(order[x], order[y]);
     }
   }
   const groups = new Map<number, Seg[]>();

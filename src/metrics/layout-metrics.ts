@@ -14,6 +14,7 @@ import { LayoutResult, EdgeLayout, METRICS, PACKAGE_LABEL, Point, displayName } 
 import { countEdgeBoxIntersections, countNonOrthogonalSegments, nodeRect } from '../foundation/edge-router.js';
 import { Rect, rectsIntersect } from '../foundation/rect.js';
 import { findParallelBundles } from '../foundation/bundling.js';
+import { polylineRunsInsideRect, segmentsCross, spanOverlap } from '../foundation/segments.js';
 import { measureTextWidth } from '../foundation/text-measure.js';
 import {
   entityTextRects,
@@ -412,20 +413,6 @@ function polylineLength(points: Point[]): number {
   return len;
 }
 
-function orient(a: Point, b: Point, c: Point): number {
-  const v = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-  return Math.abs(v) < 1e-9 ? 0 : v > 0 ? 1 : -1;
-}
-
-/** True when segments ab and cd cross at a point interior to both. */
-function segmentsCross(a: Point, b: Point, c: Point, d: Point): boolean {
-  const o1 = orient(a, b, c);
-  const o2 = orient(a, b, d);
-  const o3 = orient(c, d, a);
-  const o4 = orient(c, d, b);
-  return o1 * o2 < 0 && o3 * o4 < 0;
-}
-
 function countEdgeCrossings(polylines: Point[][]): number {
   return perEdgeCrossings(polylines).reduce((sum, n) => sum + n, 0) / 2;
 }
@@ -604,7 +591,7 @@ function nearParallelOverlapLength(a: Point, b: Point, c: Point, d: Point): numb
   const t1 = Math.max(proj(a), proj(b));
   const s0 = Math.min(proj(c), proj(d));
   const s1 = Math.max(proj(c), proj(d));
-  const overlap = Math.min(t1, s1) - Math.max(t0, s0);
+  const overlap = spanOverlap(t0, t1, s0, s1);
   return overlap > 0 ? overlap : 0;
 }
 
@@ -774,7 +761,7 @@ function segmentFlushRect(a: Point, b: Point, vertical: boolean, r: Rect, distan
   if (vertical) {
     const lo = Math.min(a.y, b.y);
     const hi = Math.max(a.y, b.y);
-    if (Math.min(hi, r.y + r.height) - Math.max(lo, r.y) <= 1e-6) return false;
+    if (spanOverlap(lo, hi, r.y, r.y + r.height) <= 1e-6) return false;
     return (
       Math.abs(a.x - r.x) < distance ||
       Math.abs(a.x - (r.x + r.width)) < distance
@@ -782,7 +769,7 @@ function segmentFlushRect(a: Point, b: Point, vertical: boolean, r: Rect, distan
   }
   const lo = Math.min(a.x, b.x);
   const hi = Math.max(a.x, b.x);
-  if (Math.min(hi, r.x + r.width) - Math.max(lo, r.x) <= 1e-6) return false;
+  if (spanOverlap(lo, hi, r.x, r.x + r.width) <= 1e-6) return false;
   return (
     Math.abs(a.y - r.y) < distance ||
     Math.abs(a.y - (r.y + r.height)) < distance
@@ -829,24 +816,8 @@ function countEdgeFrameCrossings(model: PlantUmlModel, edges: EdgeLayout[], layo
     ]);
     for (const frame of frames) {
       if (related.has(frame.id)) continue;
-      if (polylineRunsInside(edge.points, frame)) count++;
+      if (polylineRunsInsideRect(edge.points, frame, FRAME_CROSSING_MIN_RUN)) count++;
     }
   }
   return count;
-}
-
-/** True when some axis-aligned segment runs ≥ [[FRAME_CROSSING_MIN_RUN]] px strictly inside `r`. */
-function polylineRunsInside(points: Point[], r: Rect): boolean {
-  for (let i = 0; i + 1 < points.length; i++) {
-    const a = points[i];
-    const b = points[i + 1];
-    if (Math.abs(a.y - b.y) < 1e-6) {
-      if (a.y <= r.y || a.y >= r.y + r.height) continue;
-      if (Math.min(Math.max(a.x, b.x), r.x + r.width) - Math.max(Math.min(a.x, b.x), r.x) >= FRAME_CROSSING_MIN_RUN) return true;
-    } else if (Math.abs(a.x - b.x) < 1e-6) {
-      if (a.x <= r.x || a.x >= r.x + r.width) continue;
-      if (Math.min(Math.max(a.y, b.y), r.y + r.height) - Math.max(Math.min(a.y, b.y), r.y) >= FRAME_CROSSING_MIN_RUN) return true;
-    }
-  }
-  return false;
 }

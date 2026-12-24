@@ -15,6 +15,7 @@
 
 import { EdgeLayout, Point } from './layout.js';
 import { createUnionFind } from './union-find.js';
+import { axisSegments, spanOverlap } from './segments.js';
 
 /** Edges per comb needed to count it. */
 export const BUNDLE_MIN_EDGES = 5;
@@ -65,22 +66,11 @@ function combsAmong(polylines: Point[][]): number[][] {
   }
   const segs: Seg[] = [];
   polylines.forEach((pts, edge) => {
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const a = pts[i];
-      const b = pts[i + 1];
-      const horizontal = Math.abs(a.y - b.y) < 1e-6;
-      const vertical = Math.abs(a.x - b.x) < 1e-6;
-      if (horizontal === vertical) continue;
-      const [from, to] = horizontal ? [a.x, b.x] : [a.y, b.y];
-      if (Math.abs(to - from) < BUNDLE_MIN_RUN) continue;
-      segs.push({
-        edge,
-        horizontal,
-        sign: Math.sign(to - from),
-        c: horizontal ? a.y : a.x,
-        lo: Math.min(from, to),
-        hi: Math.max(from, to),
-      });
+    for (const s of axisSegments(pts)) {
+      if (s.hi - s.lo < BUNDLE_MIN_RUN) continue;
+      const to = s.horizontal ? s.b.x : s.b.y;
+      const from = s.horizontal ? s.a.x : s.a.y;
+      segs.push({ edge, horizontal: s.horizontal, sign: Math.sign(to - from), c: s.c, lo: s.lo, hi: s.hi });
     }
   });
   const { find, union } = createUnionFind(polylines.length);
@@ -91,7 +81,7 @@ function combsAmong(polylines: Point[][]): number[][] {
       if (s.edge === t.edge || s.horizontal !== t.horizontal || s.sign !== t.sign) continue;
       const lateral = Math.abs(s.c - t.c);
       if (lateral < COINCIDENT_DISTANCE || lateral > BUNDLE_LATERAL_DISTANCE) continue;
-      if (Math.min(s.hi, t.hi) - Math.max(s.lo, t.lo) < BUNDLE_MIN_RUN) continue;
+      if (spanOverlap(s.lo, s.hi, t.lo, t.hi) < BUNDLE_MIN_RUN) continue;
       union(s.edge, t.edge);
     }
   }

@@ -12,6 +12,7 @@
 import { LayoutResult, NodeLayout, PackageLayout, Point } from '../../foundation/layout.js';
 import { routeOrthogonal } from './grid-router.js';
 import { findParallelBundles } from '../../foundation/bundling.js';
+import { segmentsCross, spanOverlap } from '../../foundation/segments.js';
 
 /** Path length ÷ Manhattan distance above which an edge is considered for a Z. */
 const DETOUR_FACTOR = 2;
@@ -40,11 +41,6 @@ function hitsBox(a: Point, b: Point, r: { x: number; y: number; width: number; h
   return x1 > r.x - pad && x0 < r.x + r.width + pad && y1 > r.y - pad && y0 < r.y + r.height + pad;
 }
 
-function crosses(a: Point, b: Point, c: Point, d: Point): boolean {
-  const o = (p: Point, q: Point, r: Point): number => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
-  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
-}
-
 function segmentsOf(pts: Point[]): Seg[] {
   return pts.slice(1).map((p, i): Seg => [pts[i], p]);
 }
@@ -52,7 +48,7 @@ function segmentsOf(pts: Point[]): Seg[] {
 function crossingCount(route: Point[], others: Point[][]): number {
   let n = 0;
   for (const s of segmentsOf(route)) {
-    for (const other of others) for (const t of segmentsOf(other)) if (crosses(s[0], s[1], t[0], t[1])) n++;
+    for (const other of others) for (const t of segmentsOf(other)) if (segmentsCross(s[0], s[1], t[0], t[1])) n++;
   }
   return n;
 }
@@ -152,10 +148,10 @@ function besideParallel(a: Point, b: Point, other: Point[]): boolean {
     const d = other[j + 1];
     if (horizontal) {
       if (Math.abs(c.y - d.y) > 1e-6 || Math.abs(c.y - a.y) >= FLUSH_LANE_CLEARANCE) continue;
-      if (Math.min(Math.max(a.x, b.x), Math.max(c.x, d.x)) - Math.max(Math.min(a.x, b.x), Math.min(c.x, d.x)) > 1e-6) return true;
+      if (spanOverlap(Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(c.x, d.x), Math.max(c.x, d.x)) > 1e-6) return true;
     } else {
       if (Math.abs(c.x - d.x) > 1e-6 || Math.abs(c.x - a.x) >= FLUSH_LANE_CLEARANCE) continue;
-      if (Math.min(Math.max(a.y, b.y), Math.max(c.y, d.y)) - Math.max(Math.min(a.y, b.y), Math.min(c.y, d.y)) > 1e-6) return true;
+      if (spanOverlap(Math.min(a.y, b.y), Math.max(a.y, b.y), Math.min(c.y, d.y), Math.max(c.y, d.y)) > 1e-6) return true;
     }
   }
   return false;
@@ -186,7 +182,7 @@ export function liftFlushSegments(layout: LayoutResult): LayoutResult {
         const hi = horizontal ? Math.max(a.x, b.x) : Math.max(a.y, b.y);
         const n0 = horizontal ? n.x : n.y;
         const n1 = horizontal ? n.x + n.width : n.y + n.height;
-        if (Math.min(hi, n1) - Math.max(lo, n0) <= 1e-6) continue;
+        if (spanOverlap(lo, hi, n0, n1) <= 1e-6) continue;
         const at = horizontal ? a.y : a.x;
         const side0 = horizontal ? n.y : n.x;
         const side1 = horizontal ? n.y + n.height : n.x + n.width;
