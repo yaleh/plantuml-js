@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-segment-crossing-and-span-overlap-four
 title: "architecture-analysis: The proper-segment-crossing predicate is written
   twice (orient()/segmentsCross at src/metrics/layout-metrics.ts:415-427 vs
   Math.sign()/crosses at src/layout/"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
