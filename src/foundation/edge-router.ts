@@ -5,10 +5,16 @@
  * angles and never pass through an unrelated class box.
  */
 
-import { EdgeLayout, NodeLayout, Point } from './layout.js';
+import { EdgeLayout, NodeLayout } from './layout.js';
 import { Rect } from './rect.js';
+import type { Point } from './rect.js';
+import { countNonOrthogonalSegments } from './orthogonality.js';
 
 export type { Rect } from './rect.js';
+// The axis-alignment predicate lives in the orthogonality leaf (shared with the
+// layout engine's row-alignment guard); re-exported here for the existing
+// `edge-router` import surface.
+export { countNonOrthogonalSegments };
 
 export function nodeRect(node: NodeLayout): Rect {
   return { x: node.x, y: node.y, width: node.width, height: node.height };
@@ -89,20 +95,4 @@ export function countEdgeBoxIntersections(
     }
   }
   return count;
-}
-
-/**
- * Number of polyline segments that are neither horizontal nor vertical — a
- * straight-diagonal router yields many, an orthogonal router yields zero.
- */
-export function countNonOrthogonalSegments(points: Point[]): number {
-  let n = 0;
-  for (let i = 0; i + 1 < points.length; i++) {
-    const dx = Math.abs(points[i + 1].x - points[i].x);
-    const dy = Math.abs(points[i + 1].y - points[i].y);
-    const horizontal = dx > 0.01 && dy <= 0.01;
-    const vertical = dy > 0.01 && dx <= 0.01;
-    if (!horizontal && !vertical) n++;
-  }
-  return n;
 }

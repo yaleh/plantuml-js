@@ -7,12 +7,13 @@
 
 import { PlantUmlModel, PlantUmlEntity, PlantUmlMember } from './model.js';
 import { Rect, rectsIntersect } from './rect.js';
+import type { Point } from './rect.js';
+import { isOrthogonal } from './orthogonality.js';
 import { measureTextWidth, MONOSPACE_FONT_SIZE } from './text-measure.js';
 
-export interface Point {
-  x: number;
-  y: number;
-}
+// Point now lives in the rect leaf (so `orthogonality.ts` can use it without
+// importing this module); re-exported here for the existing import surface.
+export type { Point } from './rect.js';
 
 export interface NodeLayout {
   id: string;
@@ -464,15 +465,6 @@ export function alignIsolatedFrames(model: PlantUmlModel, layout: LayoutResult):
     for (const f of memberFrames) f.y += dy;
   }
   return layout;
-}
-
-function isOrthogonal(points: Point[]): boolean {
-  for (let i = 0; i + 1 < points.length; i++) {
-    if (Math.abs(points[i].x - points[i + 1].x) > 0.01 && Math.abs(points[i].y - points[i + 1].y) > 0.01) {
-      return false;
-    }
-  }
-  return true;
 }
 
 /** Row alignment is skipped above this size (its blocking checks are O(n·m)). */
