@@ -71,5 +71,5 @@ extract: move interface Point (src/foundation/layout.ts:12) into the existing le
 - 类型/测试：`npx tsc -p tsconfig.test.json` exit 0；`npx vitest run tests/orthogonality.test.ts tests/relations.test.ts tests/layout-metrics.test.ts tests/cross-package-routing.test.ts tests/segments.test.ts` → 5 files / 54 tests passed（新增 `tests/orthogonality.test.ts` 5 tests，钉住 0.01 两侧边界、退化段、每段计数=拒绝段数、以及 edge-router re-export 同一引用）。
 - 迭代验证读数（d9ddd53）：`--verify-run` → `classification=not-evaluated, reason=no-scoped-command-declared`（本仓未声明 scoped 门，全量 suite 归机械 fan-in）；`--verify-rerun` → `state=not-evaluated, reason=verify-state-missing`（must-fix 为空）。
 - 复发读数：`0.01` 的谓词实现只剩 `src/foundation/orthogonality.ts` 一处；两处旧副本（layout.ts 的私有 `isOrthogonal`、edge-router.ts 的 `countNonOrthogonalSegments`）已删除。
-- L_G archguard: cycles=0
-  读数：ArchGuard `sources=["src"]` lang=typescript，outputScope=package `{evaluated:true, cycles:[], maxScc:1}`；outputScope=class `[]`。
+- L_G archguard: cycles=0, maxScc=1
+- 读数细节：ArchGuard `sources=["src"]` lang=typescript，outputScope=package `{evaluated:true, cycles:[], maxScc:1}`；outputScope=class `[]`。
