@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-duplicate-orthogonality-predicate-layout-v
 title: "architecture-analysis: Same predicate implemented twice with the same
   0.01 epsilon: isOrthogonal(points) returns false iff any run has |dx|>0.01 &&
   |dy|>0.01, and countNonOrthogona"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
