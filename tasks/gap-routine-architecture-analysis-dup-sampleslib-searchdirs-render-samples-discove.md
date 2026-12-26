@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-sampleslib-searchdirs-render-samples-d
 title: "architecture-analysis: scripts/render-samples.mjs:235
   discoverPumlDirs(root) is byte-identical after identifier/literal
   normalization to scripts/samples-lib.mjs:26 searchDirs(root)"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
