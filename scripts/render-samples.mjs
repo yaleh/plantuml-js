@@ -42,7 +42,6 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -58,6 +57,7 @@ import {
   mergeRecords,
   loadManifest,
   resolveSource,
+  searchDirs,
   TIERS,
 } from './samples-lib.mjs';
 
@@ -231,19 +231,9 @@ const inputs = [
   { group: 'package', pumlPath: join(fixturesDir, 'archguard-package.puml') },
 ];
 
-/** Directories searched for .puml inputs: the dir itself plus archguard's `class/` and `overview/`. */
-function discoverPumlDirs(root) {
-  const dirs = [root];
-  for (const sub of ['class', 'overview']) {
-    const dir = join(root, sub);
-    if (existsSync(dir) && statSync(dir).isDirectory()) dirs.push(dir);
-  }
-  return dirs;
-}
-
 /** Locate `all-classes.puml` directly in, or under `class/` of, an archguard output dir. */
 function findAllClasses(root) {
-  for (const dir of discoverPumlDirs(root)) {
+  for (const dir of searchDirs(root)) {
     const candidate = join(dir, 'all-classes.puml');
     if (existsSync(candidate)) return candidate;
   }
@@ -255,7 +245,7 @@ if (externalDir) {
     throw new Error(`external archguard dir not found: ${externalDir}`);
   }
   const usedGroups = new Set(inputs.map((i) => i.group));
-  for (const dir of discoverPumlDirs(externalDir)) {
+  for (const dir of searchDirs(externalDir)) {
     for (const entry of readdirSync(dir).sort()) {
       if (extname(entry).toLowerCase() !== '.puml') continue;
       let group = basename(entry, '.puml');

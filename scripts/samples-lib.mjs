@@ -23,7 +23,7 @@ export function loadManifest(path = manifestPath) {
 }
 
 /** Directories searched for a sample source: the archguard root plus its class/ and overview/. */
-function searchDirs(root) {
+export function searchDirs(root) {
   const dirs = [root];
   for (const sub of ['class', 'overview']) {
     const dir = join(root, sub);
