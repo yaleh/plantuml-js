@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-god-package-foundation-12-files-62-entitie
 title: "architecture-analysis: Fresh archguard scope a1122863 (generatedAt
   2026-12-26T11:25:26Z, 200 entities / 834 relations, after HEAD 85aa0b7;
   staleness=fresh): the size-only god-packa"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
