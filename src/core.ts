@@ -7,7 +7,7 @@
  * engine + `renderDot`.
  */
 
-import { PlantUmlModel } from './foundation/model.js';
+import { PlantUmlModel } from './foundation/model/model.js';
 import { parsePlantUml, parseWithDiagnostics, ENTITY_LINE, ENTITY_KEYWORD, extractDeclaredName, stripComment } from './parse/parser.js';
 import { LayoutEngine, LayoutResult, DetailLevel, applyDetail, fitLayoutToContent } from './foundation/layout.js';
 import { placeEdgeLabels } from './foundation/labels.js';
@@ -31,7 +31,7 @@ export type {
   PlantUmlPackage,
   EntityKind,
   RelationType,
-} from './foundation/model.js';
+} from './foundation/model/model.js';
 
 export { defaultTheme, resolveTheme } from './render/theme.js';
 export type { Theme, ThemeOverrides } from './render/theme.js';

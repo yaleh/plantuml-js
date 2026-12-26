@@ -9,7 +9,7 @@
  * running across the whole frame to a far-away stub column.
  */
 
-import type { PlantUmlModel } from '../../foundation/model.js';
+import type { PlantUmlModel } from '../../foundation/model/model.js';
 import type { Point } from '../../foundation/layout.js';
 import type { Block, Placement, StubOrbit } from './placement-strategy.js';
 import { CANVAS_MARGIN } from './constants.js';

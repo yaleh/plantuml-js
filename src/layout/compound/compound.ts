@@ -19,7 +19,7 @@
  */
 
 import type { ELK as ElkInstance } from 'elkjs';
-import type { PlantUmlModel, PlantUmlEntity, PlantUmlPackage } from '../../foundation/model.js';
+import type { PlantUmlModel, PlantUmlEntity, PlantUmlPackage } from '../../foundation/model/model.js';
 import type { EdgeLayout, LayoutResult, NodeLayout, PackageLayout, Point } from '../../foundation/layout.js';
 import { routeOrthogonal, type RouteRequest } from '../routing/grid-router.js';
 import type { Block } from './placement-strategy.js';

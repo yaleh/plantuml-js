@@ -10,7 +10,7 @@ import {
   snapUp,
 } from '../src/foundation/layout.js';
 import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';
-import { PlantUmlModel } from '../src/foundation/model.js';
+import { PlantUmlModel } from '../src/foundation/model/model.js';
 
 const compositePuml = [
   '@startuml',

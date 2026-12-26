@@ -13,7 +13,7 @@
  */
 
 import type { ELK as ElkInstance, ElkNode, ElkExtendedEdge } from 'elkjs';
-import type { PlantUmlModel, PlantUmlEntity, PlantUmlPackage } from '../../foundation/model.js';
+import type { PlantUmlModel, PlantUmlEntity, PlantUmlPackage } from '../../foundation/model/model.js';
 import { estimateEntitySize, PACKAGE_LABEL, type NodeLayout, type PackageLayout, type Point } from '../../foundation/layout.js';
 import { mergeElkOptions } from '../graph/elk-graph.js';
 import type { Block } from './placement-strategy.js';

@@ -10,7 +10,7 @@
  */
 
 import type { ELK as ElkInstance, ElkExtendedEdge, ElkNode } from 'elkjs';
-import type { PlantUmlModel } from '../../foundation/model.js';
+import type { PlantUmlModel } from '../../foundation/model/model.js';
 import type { Point } from '../../foundation/layout.js';
 import { mergeElkOptions } from '../graph/elk-graph.js';
 import {

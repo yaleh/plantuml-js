@@ -5,9 +5,9 @@ import {
   RELATION_TYPES,
   relationSemantics,
   type RelationSemantics,
-} from '../src/foundation/relation-semantics.js';
+} from '../src/foundation/model/relation-semantics.js';
 import { defaultTheme } from '../src/render/theme.js';
-import type { RelationType } from '../src/foundation/model.js';
+import type { RelationType } from '../src/foundation/model/model.js';
 
 const IMPLEMENTATION_PUML = [
   '@startuml',

@@ -7,7 +7,7 @@ import {
   RenderEngine,
 } from '../src/index.js';
 import { LayoutEngine, LayoutResult } from '../src/foundation/layout.js';
-import { PlantUmlModel } from '../src/foundation/model.js';
+import { PlantUmlModel } from '../src/foundation/model/model.js';
 
 /**
  * Deterministic layout stub: the point of these tests is the render engine, so

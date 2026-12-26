@@ -17,7 +17,7 @@
  */
 
 import type { ELK as ElkInstance, ElkNode } from 'elkjs';
-import type { PlantUmlModel } from '../../foundation/model.js';
+import type { PlantUmlModel } from '../../foundation/model/model.js';
 import type { NodeLayout, PackageLayout, Point } from '../../foundation/layout.js';
 
 /** Channel to the frame (`gap`) and spacing between neighbouring stubs (`spacing`), px. */

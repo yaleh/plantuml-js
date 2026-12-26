@@ -4,14 +4,14 @@
  */
 
 import type { ElkNode, ElkExtendedEdge } from 'elkjs';
-import { PlantUmlModel } from '../../foundation/model.js';
+import { PlantUmlModel } from '../../foundation/model/model.js';
 import { LayoutResult, NodeLayout, EdgeLayout, PackageLayout, Point } from '../../foundation/layout.js';
 import {
   PACKAGE_PREFIX,
   ISOLATED_PREFIX,
   packageMinWidth,
 } from '../graph/elk-graph.js';
-import { relationSemantics } from '../../foundation/relation-semantics.js';
+import { relationSemantics } from '../../foundation/model/relation-semantics.js';
 import { edgeSectionPoints } from '../graph/edge-points.js';
 
 /**

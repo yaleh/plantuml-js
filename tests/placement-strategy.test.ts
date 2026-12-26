@@ -10,7 +10,7 @@ import {
   stubOrbitPlacementStrategy,
 } from '../src/layout/compound/compound.js';
 import type { Placement, PlacementStrategy } from '../src/layout/compound/placement-strategy.js';
-import type { PlantUmlModel } from '../src/foundation/model.js';
+import type { PlantUmlModel } from '../src/foundation/model/model.js';
 
 /** Bare entities make blocks with no ELK call, so a synthetic placement is all that runs. */
 function modelOf(ids: string[]): PlantUmlModel {

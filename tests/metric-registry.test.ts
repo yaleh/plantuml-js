@@ -6,7 +6,7 @@ import {
   unregisterMetric,
   type LayoutMetrics,
 } from '../src/metrics/layout-metrics.js';
-import { PlantUmlModel } from '../src/foundation/model.js';
+import { PlantUmlModel } from '../src/foundation/model/model.js';
 import { LayoutResult } from '../src/foundation/layout.js';
 
 const model: PlantUmlModel = {

@@ -12,7 +12,7 @@ import {
 } from '../src/index.js';
 import { toPlantUml as toPlantUmlFromElk } from '../src/elk.js';
 import { toPlantUml as toPlantUmlFromCore } from '../src/core.js';
-import type { PlantUmlModel, PlantUmlRelation } from '../src/foundation/model.js';
+import type { PlantUmlModel, PlantUmlRelation } from '../src/foundation/model/model.js';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const fixture = (name: string): string =>

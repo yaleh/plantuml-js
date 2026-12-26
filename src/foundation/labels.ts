@@ -8,7 +8,7 @@
  * labels of neighbouring edges do not pile onto each other.
  */
 
-import { PlantUmlModel, PlantUmlEntity } from './model.js';
+import { PlantUmlModel, PlantUmlEntity } from './model/model.js';
 import { LayoutResult, NodeLayout, METRICS, Point, displayName } from './layout.js';
 import { clipSegmentToRect, nodeRect } from './edge-router.js';
 import { Rect, rectsIntersect } from './rect.js';

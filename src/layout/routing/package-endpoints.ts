@@ -6,7 +6,7 @@
  * visibly starts/ends on the frame boundary instead of reaching into it.
  */
 
-import { PlantUmlModel } from '../../foundation/model.js';
+import { PlantUmlModel } from '../../foundation/model/model.js';
 import { LayoutResult, PackageLayout, Point } from '../../foundation/layout.js';
 
 const inside = (p: Point, r: PackageLayout): boolean =>

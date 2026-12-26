@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { straightenTrunkDetours } from '../src/layout/routing/trunk-lanes.js';
 import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';
 import { LayoutResult } from '../src/foundation/layout.js';
-import { PlantUmlModel } from '../src/foundation/model.js';
+import { PlantUmlModel } from '../src/foundation/model/model.js';
 
 const emptyModel: PlantUmlModel = { diagramType: 'class', entities: [], relations: [], packages: [] };
 const node = (id: string, x: number, y: number, w = 100, h = 40) => ({ id, x, y, width: w, height: h });

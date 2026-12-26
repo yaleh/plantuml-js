@@ -9,7 +9,7 @@
  */
 
 import type { ELK as ElkInstance, ElkNode, ElkExtendedEdge } from 'elkjs';
-import type { PlantUmlModel, PlantUmlEntity, PlantUmlPackage, PlantUmlRelation } from '../../foundation/model.js';
+import type { PlantUmlModel, PlantUmlEntity, PlantUmlPackage, PlantUmlRelation } from '../../foundation/model/model.js';
 import {
   estimateEntitySize,
   PACKAGE_LABEL,
@@ -17,7 +17,7 @@ import {
   type PackageLayout,
   type Point,
 } from '../../foundation/layout.js';
-import { relationSemantics } from '../../foundation/relation-semantics.js';
+import { relationSemantics } from '../../foundation/model/relation-semantics.js';
 import { mergeElkOptions } from '../graph/elk-graph.js';
 import { edgeSectionPoints } from '../graph/edge-points.js';
 import {

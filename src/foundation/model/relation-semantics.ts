@@ -10,9 +10,10 @@
  * table and only translate the facts into their own output format (SVG DOM,
  * DOT attributes, ELK endpoints).
  *
- * It lives in `foundation/` (the shared lowest layer) because layout/, render/
- * and transform/ all consume it: a module at the `src/` root would be imported
- * by subdirectories that the root itself imports, creating a package cycle.
+ * It lives in `foundation/model/` (the shared lowest layer, alongside the model
+ * it talks about) because layout/, render/ and transform/ all consume it: a
+ * module at the `src/` root would be imported by subdirectories that the root
+ * itself imports, creating a package cycle.
  */
 
 import type { RelationType } from './model.js';

@@ -13,7 +13,7 @@
  */
 
 import { LayoutResult, NodeLayout, Point } from '../../foundation/layout.js';
-import { PlantUmlModel } from '../../foundation/model.js';
+import { PlantUmlModel } from '../../foundation/model/model.js';
 import { findParallelBundles } from '../../foundation/bundling.js';
 import { axisSegments, polylineRunsInsideRect, segmentsCross, spanOverlap } from '../../foundation/segments.js';
 import { routeOrthogonal, RouteRequest } from './grid-router.js';

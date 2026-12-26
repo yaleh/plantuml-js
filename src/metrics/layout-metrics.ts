@@ -9,7 +9,7 @@
  * against a later run to prove an improvement or a regression.
  */
 
-import { PlantUmlModel } from '../foundation/model.js';
+import { PlantUmlModel } from '../foundation/model/model.js';
 import { LayoutResult, EdgeLayout, METRICS, PACKAGE_LABEL, Point, displayName } from '../foundation/layout.js';
 import { countEdgeBoxIntersections, countNonOrthogonalSegments, nodeRect } from '../foundation/edge-router.js';
 import { Rect, rectsIntersect } from '../foundation/rect.js';

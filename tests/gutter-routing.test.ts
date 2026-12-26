@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { routeOrthogonal } from '../src/layout/routing/grid-router.js';
 import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';
 import type { LayoutResult, NodeLayout } from '../src/foundation/layout.js';
-import type { PlantUmlModel } from '../src/foundation/model.js';
+import type { PlantUmlModel } from '../src/foundation/model/model.js';
 
 /** Three tall package columns side by side with 64px gutters, canvas margin above and below. */
 function threeColumns(): { model: PlantUmlModel; nodes: NodeLayout[]; frames: LayoutResult['packages'] } {

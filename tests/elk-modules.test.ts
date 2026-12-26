@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { ElkExtendedEdge } from 'elkjs';
-import { emptyModel, PlantUmlEntity, PlantUmlModel } from '../src/foundation/model.js';
+import { emptyModel, PlantUmlEntity, PlantUmlModel } from '../src/foundation/model/model.js';
 import type { NodeLayout, Point } from '../src/foundation/layout.js';
-import { topologicalLayerOrder } from '../src/foundation/layers.js';
+import { topologicalLayerOrder } from '../src/foundation/model/layers.js';
 import { buildChildren } from '../src/layout/graph/elk-graph.js';
 import { edgePoints } from '../src/layout/elk/elk-result.js';
 

@@ -7,7 +7,7 @@ import {
   displayName,
   snapUp,
 } from '../src/foundation/layout.js';
-import type { PlantUmlEntity } from '../src/foundation/model.js';
+import type { PlantUmlEntity } from '../src/foundation/model/model.js';
 import { measureTextWidth } from '../src/foundation/text-measure.js';
 
 const MEMBER_MAX_CHARS = 48;

@@ -5,7 +5,7 @@
  * engines (ELK, Graphviz, a custom tuner) is an injection, not a rewrite.
  */
 
-import { PlantUmlModel, PlantUmlEntity, PlantUmlMember } from './model.js';
+import { PlantUmlModel, PlantUmlEntity, PlantUmlMember } from './model/model.js';
 import { Rect, rectsIntersect } from './rect.js';
 import type { Point } from './rect.js';
 import { isOrthogonal } from './orthogonality.js';

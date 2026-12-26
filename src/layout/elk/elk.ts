@@ -41,11 +41,11 @@ import type {
   ELK as ElkInstance,
   ELKConstructorArguments,
 } from 'elkjs';
-import { PlantUmlModel } from '../../foundation/model.js';
+import { PlantUmlModel } from '../../foundation/model/model.js';
 import { LayoutEngine, LayoutResult, alignRows, alignIsolatedFrames } from '../../foundation/layout.js';
 import { compoundLayout, DEFAULT_LARGE_GRAPH_THRESHOLD, type StubOrbit } from '../compound/compound.js';
 import { computeLayoutMetrics, computeMaxEmptyBlockRatio } from '../../metrics/layout-metrics.js';
-import { resolveLayerOrder, assignPartitions } from '../../foundation/layers.js';
+import { resolveLayerOrder, assignPartitions } from '../../foundation/model/layers.js';
 import { buildElkGraph } from '../graph/elk-graph.js';
 import { clipPackageEndpoints } from '../routing/package-endpoints.js';
 import { mapElkResult } from './elk-result.js';

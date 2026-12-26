@@ -4,7 +4,7 @@ import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';
 import { ElkLayoutEngine } from '../src/layout/elk/elk.js';
 import { entityTextRects, hubBadgeRect, rectsIntersect } from '../src/foundation/labels.js';
 import { LayoutResult } from '../src/foundation/layout.js';
-import { PlantUmlModel } from '../src/foundation/model.js';
+import { PlantUmlModel } from '../src/foundation/model/model.js';
 
 function hubModel(name: string): PlantUmlModel {
   return {
