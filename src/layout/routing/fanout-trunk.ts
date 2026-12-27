@@ -17,7 +17,7 @@ import { PlantUmlModel } from '../../foundation/model/model.js';
 import { findParallelBundles } from '../../foundation/bundling.js';
 import { axisSegments, polylineRunsInsideRect, segmentsCross, spanOverlap } from '../../foundation/segments.js';
 import { routeOrthogonal, RouteRequest } from './grid-router.js';
-import { dropRepeats } from './segments.js';
+import { dropRepeats, simplifyPolyline } from './segments.js';
 
 /** Edges leaving (or entering) one side that make a group worth merging. */
 export const TRUNK_MIN_EDGES = 5;
@@ -258,7 +258,7 @@ function mergeGroup(
       for (let c = f.lo; c <= f.hi; c += DROP_STEP) columns.push(c);
       columns.sort((a, b) => Math.abs(a - f.origin) - Math.abs(b - f.origin));
       for (const column of new Set(columns)) {
-        const points = dropCollinear(dropRepeats([startPoint, make(L, trunk), make(L, column), make(faceAlong, column)]));
+        const points = simplifyPolyline([startPoint, make(L, trunk), make(L, column), make(faceAlong, column)]);
         if (clearOfNodes(points, edges[f.m.edge], nodes)) {
           out.push({ edge: f.m.edge, points });
           break;
@@ -369,17 +369,4 @@ function clearOfNodes(points: Point[], edge: { source: string; target: string },
     }
   }
   return true;
-}
-
-function dropCollinear(points: Point[]): Point[] {
-  const out = points.slice();
-  for (let i = out.length - 2; i >= 1; i--) {
-    const a = out[i - 1];
-    const b = out[i];
-    const c = out[i + 1];
-    if ((Math.abs(a.x - b.x) < 1e-6 && Math.abs(b.x - c.x) < 1e-6) || (Math.abs(a.y - b.y) < 1e-6 && Math.abs(b.y - c.y) < 1e-6)) {
-      out.splice(i, 1);
-    }
-  }
-  return out;
 }

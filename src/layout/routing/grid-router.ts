@@ -16,6 +16,7 @@
 
 import type { NodeLayout, Point } from '../../foundation/layout.js';
 import { axisSegments } from '../../foundation/segments.js';
+import { simplifyPolyline } from './segments.js';
 
 export interface RouteRequest {
   id: string;
@@ -551,7 +552,7 @@ export function routeOrthogonal(
       points.push({ x: (v % cols) * pitch, y: Math.floor(v / cols) * pitch });
     }
     points.push(found.terminal.border);
-    return { points: simplify(points), vertices };
+    return { points: simplifyPolyline(points), vertices };
   }
 }
 
@@ -606,25 +607,6 @@ function manhattan(a: NodeLayout, b: NodeLayout): number {
   );
 }
 
-/** Drop repeated and collinear interior points. */
-function simplify(points: Point[]): Point[] {
-  const out: Point[] = [];
-  for (const p of points) {
-    const last = out[out.length - 1];
-    if (last && Math.abs(last.x - p.x) < 0.01 && Math.abs(last.y - p.y) < 0.01) continue;
-    out.push(p);
-  }
-  for (let i = out.length - 2; i >= 1; i--) {
-    const a = out[i - 1];
-    const b = out[i];
-    const c = out[i + 1];
-    const sameX = Math.abs(a.x - b.x) < 0.01 && Math.abs(b.x - c.x) < 0.01;
-    const sameY = Math.abs(a.y - b.y) < 0.01 && Math.abs(b.y - c.y) < 0.01;
-    if (sameX || sameY) out.splice(i, 1);
-  }
-  return out;
-}
-
 /** Last-resort orthogonal route when the lattice search finds no path. */
 function dogLeg(source: NodeLayout, target: NodeLayout): Point[] {
   const sx = source.x + source.width / 2;
@@ -637,7 +619,7 @@ function dogLeg(source: NodeLayout, target: NodeLayout): Point[] {
     const y0 = down ? source.y + source.height : source.y;
     const y1 = down ? target.y : target.y + target.height;
     const mid = (y0 + y1) / 2;
-    return simplify([
+    return simplifyPolyline([
       { x: sx, y: y0 },
       { x: sx, y: mid },
       { x: tx, y: mid },
@@ -648,7 +630,7 @@ function dogLeg(source: NodeLayout, target: NodeLayout): Point[] {
   const x0 = right ? source.x + source.width : source.x;
   const x1 = right ? target.x : target.x + target.width;
   const mid = (x0 + x1) / 2;
-  return simplify([
+  return simplifyPolyline([
     { x: x0, y: sy },
     { x: mid, y: sy },
     { x: mid, y: ty },
