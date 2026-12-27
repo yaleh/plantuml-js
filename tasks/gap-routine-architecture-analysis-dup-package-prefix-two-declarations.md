@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-package-prefix-two-declarations
 title: "architecture-analysis: The package-id prefix 'pkg::' is declared twice
   as a public constant; compound/* node keys are built from the constants.ts
   copy while elk-result.ts:45 parses"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
