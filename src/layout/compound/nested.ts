@@ -19,10 +19,7 @@ import { mergeElkOptions } from '../graph/elk-graph.js';
 import type { Block } from './placement-strategy.js';
 import type { CompoundOptions } from './options.js';
 import { packageMinWidth } from './box-pack.js';
-import { BLOCK_SPACING, PACKAGE_PREFIX } from './constants.js';
-
-/** Node gap inside packed nested child blocks; leaves one routing lane. */
-const DENSE_NODE_SPACING = 36;
+import { BLOCK_SPACING, DENSE_NODE_SPACING, PACKAGE_PREFIX } from './constants.js';
 
 /** Signatures of the recursive block layout [[splitNestedBlock]] reuses. */
 export type LayoutBlockFn = (

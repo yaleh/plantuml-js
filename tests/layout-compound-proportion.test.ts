@@ -2,9 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import type { ELK } from 'elkjs';
 import { ElkLayoutEngine, transformFullGraph } from '../src/index.js';
 import { computeLayoutMetrics } from '../src/metrics/layout-metrics.js';
 import type { PlantUmlEntity, PlantUmlModel, PlantUmlPackage, PlantUmlRelation } from '../src/foundation/model/model.js';
+import { splitNestedBlock } from '../src/layout/compound/nested.js';
+import { DENSE_NODE_SPACING } from '../src/layout/compound/constants.js';
+import type { Block } from '../src/layout/compound/placement-strategy.js';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 
@@ -151,6 +155,52 @@ describe('compound layout proportion', { timeout: 60_000 }, () => {
     expect(computeLayoutMetrics(model, layout).edgeNodeIntersections).toBe(0);
     expect(layout.nodes).toHaveLength(model.entities.length);
     expect(layout.edges.filter((e) => e.points.length >= 2)).toHaveLength(model.relations.length);
+  });
+
+  it('gives the nested split pack the same node gap as a dense block', async () => {
+    // dup-dense-node-spacing-three-copies: the nested path and the block path
+    // used to carry their own copy of the 36 px gap. Drive splitNestedBlock
+    // directly so the packed ELK options it emits are observable without
+    // needing a canvas wide enough to trigger the split through the engine.
+    const entities: PlantUmlEntity[] = [
+      { id: 'a', name: 'A', kind: 'class', members: [], packageId: 'top/c1' },
+      { id: 'b', name: 'B', kind: 'class', members: [], packageId: 'top/c2' },
+    ];
+    const packages: PlantUmlPackage[] = [
+      { id: 'top', name: 'Top' },
+      { id: 'top/c1', name: 'C1', parentId: 'top' },
+      { id: 'top/c2', name: 'C2', parentId: 'top' },
+    ];
+    const model: PlantUmlModel = { diagramType: 'class', entities, relations: [], packages };
+    const captured: Record<string, string>[] = [];
+    const elk = {
+      layout: async (graph: { layoutOptions?: Record<string, string> }) => {
+        captured.push(graph.layoutOptions ?? {});
+        return { id: 'block', width: 320, height: 200, children: [] };
+      },
+    } as unknown as ELK;
+    const subBlock = (key: string): Block => ({
+      key,
+      width: 120,
+      height: 80,
+      nodes: [],
+      packages: [],
+      edges: new Map(),
+    });
+
+    await splitNestedBlock(
+      elk,
+      model,
+      'pkg::top',
+      entities,
+      packages,
+      [],
+      { partitions: new Map() },
+      async (_elk, _model, key) => subBlock(key),
+    );
+
+    const packed = captured.find((options) => options['elk.layered.wrapping.strategy'] === 'MULTI_EDGE');
+    expect(packed?.['elk.spacing.nodeNode']).toBe(String(DENSE_NODE_SPACING));
   });
 
   it('honours a configured large-graph threshold', async () => {

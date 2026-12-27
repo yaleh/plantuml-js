@@ -18,7 +18,7 @@ import {
   type PlacementStrategy,
   type PlacementStrategyOptions,
 } from './placement-strategy.js';
-import { BLOCK_SPACING, CANVAS_MARGIN } from './constants.js';
+import { BLOCK_SPACING, CANVAS_MARGIN, DENSE_NODE_SPACING } from './constants.js';
 
 /** Padding of a packed block's frame: label tab on top, breathing room on the sides. */
 const SHELF_PADDING = { top: 26, side: 10, bottom: 10 };
@@ -34,8 +34,6 @@ const SHELF_GAP = 72;
 const SHELF_ASPECT_SCALE = 1.25;
 /** Dense graphs pack their blocks taller so the placed blocks do not stretch the canvas. */
 const DENSE_SHELF_ASPECT_SCALE = 0.6;
-/** Node gap inside packed blocks of a dense (very large) graph; leaves one routing lane. */
-const DENSE_NODE_SPACING = 36;
 
 /** One definition for every package frame: [[../../foundation/layout.packageMinWidth]]. */
 export { packageMinWidth };
