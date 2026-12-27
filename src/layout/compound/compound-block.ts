@@ -28,7 +28,7 @@ import {
 import type { CompoundOptions } from './options.js';
 import { elkNodeFromPlacement, gridPackPlacementStrategy, packageMinWidth, packShelves, requirePlacement } from './box-pack.js';
 import { splitNestedBlock } from './nested.js';
-import { PACKAGE_PREFIX } from './constants.js';
+import { DENSE_NODE_SPACING, PACKAGE_PREFIX } from './constants.js';
 
 /** Block aspect ratio beyond which a flat block is repacked instead of layered. */
 const BLOCK_MAX_ASPECT = 2.2;
@@ -62,9 +62,6 @@ const SPARSE_DENSITY = 0.16;
 /** Hub rail: gap between hubs / columns, and the shortest column height before wrapping. */
 const HUB_RAIL_GAP = 16;
 const HUB_RAIL_MIN_HEIGHT = 400;
-
-/** Node gap inside packed blocks of a dense (very large) graph; leaves one routing lane. */
-const DENSE_NODE_SPACING = 36;
 
 /** ELK-layout one block (a top-level package subtree, or a single bare entity). */
 export async function layoutBlock(
