@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-dense-node-spacing-three-copies
 title: "architecture-analysis: The 36 px 'node gap inside packed (dense) blocks'
   is declared independently three times in one package — compound-block.ts:224
   and nested.ts:119 feed it into"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
