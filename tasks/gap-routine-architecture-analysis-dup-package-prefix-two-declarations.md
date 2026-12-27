@@ -47,6 +47,7 @@ Declare PACKAGE_PREFIX once in a foundation leaf (e.g. src/foundation/model/mode
 - [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
 
 ## Touches
+- `src/foundation/layout.ts`
 - `src/layout/graph/elk-graph.ts`
 - `src/layout/compound/constants.ts`
 - `src/layout/elk/elk-result.ts`
