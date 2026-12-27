@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-collinear-cleanup-two-tolerances
 title: "architecture-analysis: Collinear interior-point removal is implemented
   twice in one directory with different epsilons (dropCollinear 1e-6 vs simplify
   0.01 + its own repeat check) e"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
