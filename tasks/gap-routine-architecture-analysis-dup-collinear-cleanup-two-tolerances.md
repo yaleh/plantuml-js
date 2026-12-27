@@ -39,12 +39,21 @@ Add one dropCollinear/simplify helper (single tolerance) to src/layout/routing/s
 - recorded_at: 2026-12-27T11:19:50.719Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-collinear-cleanup-two-tolerances`（routine `architecture-analysis`，runId `architecture-analysis-1798370390719`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-collinear-cleanup-two-tolerances`（routine `architecture-analysis`，runId `architecture-analysis-1798370390719`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 验证记录
+- 复核：finding 属实 —— `dropCollinear`（fanout-trunk，1e-6）与 `simplify`（grid-router，0.01 + 自有 repeat check）在同一目录各实现一遍共线内点清理，epsilon 不同。
+- 处置：在 `src/layout/routing/segments.ts` 增加单一 `simplifyPolyline`（去重 + 共线内点，单一 `CLEANUP_EPSILON=0.01`），`grid-router.ts`（lattice 路径 + dogLeg）与 `fanout-trunk.ts` 均改调它，并删除两处本地共线 splice 循环。
+- 复核命令：`grep -rn "dropCollinear\|function simplify\|splice(i, 1)" src/layout/routing/grid-router.ts src/layout/routing/fanout-trunk.ts` → 无匹配（AC「无本地共线 splice 循环」成立）。
+- typecheck：`npx tsc -p tsconfig.test.json` → exit 0。
+- vitest 定向实跑：`tests/{segments,fanout-trunk,grid-alignment,gutter-routing,cross-package-routing,grid-columns,orthogonality,bundling,layout-metrics}.test.ts` = 64/64 通过（14 + 50）；full suite 由派发链 fan-in 执行。
+- L_G archguard: cycles=0 maxScc=1 (scope src, evaluated=true)
+- L_D archguard: duplicateGroups=0 files=45 functions=819 (scope src)
 
 ## Touches
 - `src/layout/routing/fanout-trunk.ts`
