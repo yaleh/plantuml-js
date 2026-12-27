@@ -51,6 +51,15 @@ export interface LayoutEngine {
   layout(model: PlantUmlModel): Promise<LayoutResult>;
 }
 
+/**
+ * Id prefix of a package-frame node in the layout graph: engines address a
+ * package container as `PACKAGE_PREFIX + packageId`, so the frame can be
+ * mapped back to its package. The compound layout and the ELK engine must
+ * agree on this exact value; declaring it once here is what keeps them in
+ * sync (changing a private copy would silently orphan package frames).
+ */
+export const PACKAGE_PREFIX = 'pkg::';
+
 /** Empty border the canvas keeps around every drawn mark (px). */
 export const CANVAS_CONTENT_MARGIN = 16;
 

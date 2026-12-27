@@ -6,10 +6,15 @@
 
 import type { ElkNode, ElkExtendedEdge } from 'elkjs';
 import { PlantUmlModel, PlantUmlEntity, PlantUmlRelation } from '../../foundation/model/model.js';
-import { PACKAGE_LABEL, estimateEntitySize, packageMinWidth } from '../../foundation/layout.js';
+import { PACKAGE_LABEL, PACKAGE_PREFIX, estimateEntitySize, packageMinWidth } from '../../foundation/layout.js';
 import { relationSemantics } from '../../foundation/model/relation-semantics.js';
 
-export const PACKAGE_PREFIX = 'pkg::';
+/**
+ * Shared package-frame id prefix, declared once in the layout contract
+ * ([[../../foundation/layout.PACKAGE_PREFIX]]); re-exported here because the
+ * ELK result mapper imports it from this module.
+ */
+export { PACKAGE_PREFIX };
 /** Id prefix of the invisible container that packs a package's unconnected entities. */
 export const ISOLATED_PREFIX = 'iso::';
 /** Unconnected entities in one container before they are packed into a grid... */
