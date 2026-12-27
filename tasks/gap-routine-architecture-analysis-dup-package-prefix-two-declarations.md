@@ -39,12 +39,27 @@ Declare PACKAGE_PREFIX once in a foundation leaf (e.g. src/foundation/model/mode
 - recorded_at: 2026-12-27T11:19:50.719Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-package-prefix-two-declarations`（routine `architecture-analysis`，runId `architecture-analysis-1798370390719`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-package-prefix-two-declarations`（routine `architecture-analysis`，runId `architecture-analysis-1798370390719`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 验证记录
+- 复核：finding 属实 —— `src/layout/graph/elk-graph.ts:12` 与 `src/layout/compound/constants.ts:4` 各自 `export const PACKAGE_PREFIX = 'pkg::';`；compound/* 从 `constants.ts` 取键前缀，`src/layout/elk/elk-result.ts:45` 经 `../graph/elk-graph.js` 取同一常量，改任一字面量都会让包框无法映射回包。
+- 处置：在 `src/foundation/layout.ts`（LayoutEngine 契约叶，两个 layout 实现共同下依赖的 foundation 叶）单点声明 `PACKAGE_PREFIX = 'pkg::'`；`src/layout/compound/constants.ts` 与 `src/layout/graph/elk-graph.ts` 改为 re-export 该单一声明，保留各自原有 import 面（`elk-result.ts` 无需改动）；未新增 layout/graph → layout/compound 反向依赖边。
+- 判据实跑（提交 `e58ce1f` 上）：
+  - `grep -rn "'pkg::'\|\"pkg::\"" src/ --include='*.ts'` → 1 处（`src/foundation/layout.ts:61`）；`grep -rn "export const PACKAGE_PREFIX" src/ --include='*.ts'` → 1 处。
+  - `npm run typecheck`（`tsc -p tsconfig.test.json`）→ exit 0。
+  - `npx vitest run tests/package.test.ts tests/package-*.test.ts tests/layout-*.test.ts tests/elk-*.test.ts` → 10 files / 65 tests passed（含 `tests/package.test.ts`、全部 layout 套件与 elk 套件）。
+  - archguard（scope `src`，`evaluated=true`，HEAD `e58ce1f`）：package cycles `[]`、class cycles `[]`、maxScc=1。
+  - anti-drift：`--worktree <wt> --merge-target develop` → `ANTI-DRIFT OK ... 3 actual file(s), all within declared Touches`。
+  - registry-bare-filename-scan：`--check` exit 1 仅为 known-sample 基线红（pristine develop 同 exit 1，本仓无 `plugin/`）；`--check-delta` → exit 3 not-evaluated；`--scan` → `0 script(s) referenced by bare filename`，exit 0。
+  - `worker-driver --verify-run` → `no-scoped-command-declared` / not-evaluated（本项目未声明 scoped gate）；full suite 由派发链 fan-in 执行。
+- L_D archguard: pkg_literal_declarations_in_src=1 baseline=2 (scope src)
+- L_G archguard: package_cycles=0 class_cycles=0 maxScc=1 (scope src, evaluated=true)
+- DoD 第 2 条：修复由派发链 worker 执行，例程只负责立案；未由探针代跑。
 
 ## Touches
 - `src/foundation/layout.ts`
