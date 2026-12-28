@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-routing-clearance-constants-divergent
 title: "architecture-analysis: NODE_CLEARANCE is a private constant declared
   three times in one package with three values (fanout-trunk 4, trunk-lanes 10,
   lane-spread 12) under the identic"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
