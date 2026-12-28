@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-directive-vocabulary-core-vs-parser
 title: "architecture-analysis: The tolerated-directive vocabulary is spelled
   twice and already disagrees: the parser's skip regex covers 'end note'
   (parser.ts:184) while core's DIRECTIVE_R"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
