@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-routing-segment-pair-and-box-helpers
 title: "architecture-analysis: One 6-file package carries two identical
   consecutive-vertex-pair decomposers (fanout-trunk.ts:317 segs /
   trunk-lanes.ts:44 segmentsOf), two segment-vs-inflat"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
