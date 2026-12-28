@@ -42,16 +42,29 @@ Export segmentPairs(points) from src/layout/routing/segments.ts and segmentOverl
 - recorded_at: 2026-12-28T11:20:18.067Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-routing-segment-pair-and-box-helpers`（routine `architecture-analysis`，runId `architecture-analysis-1798456818067`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-routing-segment-pair-and-box-helpers`（routine `architecture-analysis`，runId `architecture-analysis-1798456818067`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 验证记录
+- 处置（走 Requested action）：`segmentPairs(points)` 单一定义在 `src/layout/routing/segments.ts`；`segmentOverlapsRect(a,b,rect,pad)` 单一定义在 `src/foundation/edge-router.ts`（保留 bbox+pad 语义，不采用 `segmentCrossesRect` 的内部穿越测试）。删除四处副本：fanout-trunk `segs`、trunk-lanes `segmentsOf`/`hitsBox`、lane-spread `segmentHitsBox`；fanout-trunk `clearOfNodes` 的内联 bbox 也改用共享谓词（第三份同谓词语义）。消费方：fanout-trunk / trunk-lanes / lane-spread / grid-router 全部 import 共享 helper（grid-router 的 consecutive-pair 循环改用 `segmentPairs`）。
+- 单一定义复核：`grep -rn 'function segmentPairs\|function segmentOverlapsRect' src` 各 1 处；`grep -rn 'function segmentsOf\|function segs\|function hitsBox\|function segmentHitsBox' src` 无输出。
+- 验证：`npm run typecheck`（`tsc -p tsconfig.test.json`）exit 0；`npx vitest run tests/segments.test.ts tests/trunk-lanes.test.ts tests/fanout-trunk.test.ts tests/grid-alignment.test.ts tests/grid-columns.test.ts tests/cross-package-routing.test.ts tests/gutter-routing.test.ts tests/baseline-compare.test.ts` 30/30 通过；`tests/baseline-compare.test.ts` 未被改动。
+- 渲染不变：按 `scripts/samples.json` 逐个 sample 走同一 render pipeline（跳过运行时生成的 G ladder），在 base commit 478ea83 与任务分支各渲染一次，SVG sha256 全量比对 16/16 完全一致（s-class、s-architecture-manual、s-cli-utils-view、m-architecture、m-package、m-mermaid-view、m-types-view、l-plugins、xl-all-classes 及其 viz 变体）。
+- archguard：`analyze --sources src --lang typescript` 后 `query --cycles` class=`[]`、package=`{evaluated:true, cycles:[], maxScc:1}`。
+- 提交：`0fd05de routing: one segment-pair decomposer and one bbox/pad box predicate`。
+- ADR-007（暗轴记录）：
+- L_G archguard: package_cycles=0 class_cycles=0 maxScc=1
+- L_D numstat: insertionLines=58 deletionLines=62
 
 ## Touches
 - `src/layout/routing/fanout-trunk.ts`
 - `src/layout/routing/trunk-lanes.ts`
 - `src/layout/routing/lane-spread.ts`
 - `src/layout/routing/grid-router.ts`
+- `src/layout/routing/segments.ts`
+- `src/foundation/edge-router.ts`
 - `tasks/gap-routine-architecture-analysis-dup-routing-segment-pair-and-box-helpers.md`
