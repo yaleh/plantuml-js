@@ -51,7 +51,11 @@ export interface GridRouterOptions {
   existing?: { source: string; target: string; points: Point[] }[];
 }
 
-/** Distance (px) a lane keeps from a package frame border when it can. */
+/**
+ * Distance (px) every routing pass keeps from a package frame border when it
+ * can. The single frame-clearance source: lane spreading imports this value
+ * instead of redeclaring its own copy.
+ */
 export const FRAME_CLEARANCE = 12;
 const FRAME_FLUSH_COST = 5;
 /**

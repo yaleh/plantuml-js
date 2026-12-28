@@ -11,6 +11,7 @@
 import { LayoutResult, Point } from '../../foundation/layout.js';
 import { createUnionFind } from '../../foundation/union-find.js';
 import { spanOverlap } from '../../foundation/segments.js';
+import { FRAME_CLEARANCE } from './grid-router.js';
 import { dropRepeats } from './segments.js';
 
 /** Segments closer than this on the cross axis are one lane cluster (just above PARALLEL_PROXIMITY). */
@@ -21,10 +22,15 @@ const LANE_STEP = 10;
 const MIN_LANE_STEP = 8.5;
 /** An adjacent segment may shrink to at most this length. */
 const MIN_STUB = 6;
-/** Clearance between a moved segment and an unrelated node box. */
-const NODE_CLEARANCE = 12;
-/** Clearance between a moved segment and a package frame border it runs along. */
-const FRAME_CLEARANCE = 10;
+/** Clearance a spread lane keeps from an unrelated node box. */
+const SPREAD_NODE_CLEARANCE = 12;
+/**
+ * Clearance a spread lane keeps from a package frame border it runs along,
+ * derived from grid-router's single frame-clearance source. Spreading rejects a
+ * move outright instead of paying the router's soft flush cost and only nudges
+ * an already-routed segment, so it accepts a 2px tighter gap.
+ */
+const SPREAD_FRAME_CLEARANCE = FRAME_CLEARANCE - 2;
 /** Spreading is repeated because moved lanes can land beside a neighbouring channel. */
 const PASSES = 2;
 
@@ -194,16 +200,16 @@ function fitToCorridor(targets: number[], lanes: Seg[], layout: LayoutResult, ho
     if (a1 > lo && a0 < hi) blocked.push([c0 - clearance, c1 + clearance]);
   };
   for (const b of layout.nodes) {
-    if (horizontal) add(b.x, b.x + b.width, b.y, b.y + b.height, NODE_CLEARANCE);
-    else add(b.y, b.y + b.height, b.x, b.x + b.width, NODE_CLEARANCE);
+    if (horizontal) add(b.x, b.x + b.width, b.y, b.y + b.height, SPREAD_NODE_CLEARANCE);
+    else add(b.y, b.y + b.height, b.x, b.x + b.width, SPREAD_NODE_CLEARANCE);
   }
   for (const f of layout.packages ?? []) {
     if (horizontal) {
-      add(f.x, f.x + f.width, f.y, f.y, FRAME_CLEARANCE);
-      add(f.x, f.x + f.width, f.y + f.height, f.y + f.height, FRAME_CLEARANCE);
+      add(f.x, f.x + f.width, f.y, f.y, SPREAD_FRAME_CLEARANCE);
+      add(f.x, f.x + f.width, f.y + f.height, f.y + f.height, SPREAD_FRAME_CLEARANCE);
     } else {
-      add(f.y, f.y + f.height, f.x, f.x, FRAME_CLEARANCE);
-      add(f.y, f.y + f.height, f.x + f.width, f.x + f.width, FRAME_CLEARANCE);
+      add(f.y, f.y + f.height, f.x, f.x, SPREAD_FRAME_CLEARANCE);
+      add(f.y, f.y + f.height, f.x + f.width, f.x + f.width, SPREAD_FRAME_CLEARANCE);
     }
   }
   let floor = -Infinity;
@@ -257,10 +263,10 @@ function shift(
   for (const n of layout.nodes) {
     if (owner.has(n.id)) continue;
     const box = {
-      x0: n.x - NODE_CLEARANCE,
-      y0: n.y - NODE_CLEARANCE,
-      x1: n.x + n.width + NODE_CLEARANCE,
-      y1: n.y + n.height + NODE_CLEARANCE,
+      x0: n.x - SPREAD_NODE_CLEARANCE,
+      y0: n.y - SPREAD_NODE_CLEARANCE,
+      x1: n.x + n.width + SPREAD_NODE_CLEARANCE,
+      y1: n.y + n.height + SPREAD_NODE_CLEARANCE,
     };
     for (let i = 0; i + 1 < trial.length; i++) if (segmentHitsBox(trial[i], trial[i + 1], box)) return false;
   }
@@ -281,10 +287,10 @@ function runsAlongFrame(p: Point, q: Point, layout: LayoutResult, horizontal: bo
   for (const f of layout.packages ?? []) {
     if (horizontal) {
       if (Math.max(p.x, q.x) <= f.x || Math.min(p.x, q.x) >= f.x + f.width) continue;
-      if (Math.abs(p.y - f.y) < FRAME_CLEARANCE || Math.abs(p.y - (f.y + f.height)) < FRAME_CLEARANCE) return true;
+      if (Math.abs(p.y - f.y) < SPREAD_FRAME_CLEARANCE || Math.abs(p.y - (f.y + f.height)) < SPREAD_FRAME_CLEARANCE) return true;
     } else {
       if (Math.max(p.y, q.y) <= f.y || Math.min(p.y, q.y) >= f.y + f.height) continue;
-      if (Math.abs(p.x - f.x) < FRAME_CLEARANCE || Math.abs(p.x - (f.x + f.width)) < FRAME_CLEARANCE) return true;
+      if (Math.abs(p.x - f.x) < SPREAD_FRAME_CLEARANCE || Math.abs(p.x - (f.x + f.width)) < SPREAD_FRAME_CLEARANCE) return true;
     }
   }
   return false;

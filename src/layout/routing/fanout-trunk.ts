@@ -27,14 +27,14 @@ const MIN_TRUNK = 16;
 const BRANCH_GAP = 24;
 /** Tightest bus-to-corner distance accepted when the preferred gap does not fit. */
 const MIN_BRANCH_GAP = 12;
-/** Clearance between a new segment and an unrelated node box. */
 /** Extra crossings a re-routed comb may add (the tree trades a few crossings for one clean trunk). */
 const REROUTE_CROSSING_BUDGET = 6;
 /** Lattice cost of crossing another wire while re-routing a comb (default routing: 1.5). */
 const REROUTE_CROSSING_COST = 12;
 /** Lattice cost of running along another wire's lane while re-routing a comb (default routing: 2). */
 const REROUTE_SHARED_LANE_COST = 8;
-const NODE_CLEARANCE = 4;
+/** Clearance a re-routed fan-out comb keeps from an unrelated node box (tighter than the other passes: it only verifies a tree that replaces an existing route). */
+const FANOUT_NODE_CLEARANCE = 4;
 /** A drop lands this far inside its target's side, away from the corners. */
 const DROP_INSET = 10;
 /** Spacing of the candidate drop columns tried along a target's face. */
@@ -359,10 +359,10 @@ function clearOfNodes(points: Point[], edge: { source: string; target: string },
     for (const n of nodes) {
       if (n.id === edge.source || n.id === edge.target) continue;
       if (
-        x1 > n.x - NODE_CLEARANCE &&
-        x0 < n.x + n.width + NODE_CLEARANCE &&
-        y1 > n.y - NODE_CLEARANCE &&
-        y0 < n.y + n.height + NODE_CLEARANCE
+        x1 > n.x - FANOUT_NODE_CLEARANCE &&
+        x0 < n.x + n.width + FANOUT_NODE_CLEARANCE &&
+        y1 > n.y - FANOUT_NODE_CLEARANCE &&
+        y0 < n.y + n.height + FANOUT_NODE_CLEARANCE
       ) {
         return false;
       }

@@ -16,8 +16,8 @@ import { segmentsCross, spanOverlap } from '../../foundation/segments.js';
 
 /** Path length ÷ Manhattan distance above which an edge is considered for a Z. */
 const DETOUR_FACTOR = 2;
-/** Clearance between a Z segment and an unrelated node box. */
-const NODE_CLEARANCE = 10;
+/** Clearance a Z lane keeps from an unrelated node box. */
+const Z_NODE_CLEARANCE = 10;
 /** The lane must sit at least this far from both end points along the main axis. */
 const END_MARGIN = 14;
 /** Extra crossings a straightened route may add: a few crossings read better than a coil. */
@@ -117,7 +117,7 @@ export function straightenTrunkDetours(layout: LayoutResult): LayoutResult {
     for (const route of candidates) {
       if (best && length(route) >= length(best.route)) continue;
       const segs = segmentsOf(route);
-      if (obstacles.some((n) => segs.some(([p, q]) => hitsBox(p, q, n, NODE_CLEARANCE)))) continue;
+      if (obstacles.some((n) => segs.some(([p, q]) => hitsBox(p, q, n, Z_NODE_CLEARANCE)))) continue;
       // a frame that neither end sits in must stay unentered
       if (frames.some((f) => !endFrames.includes(f) && segs.some(([p, q]) => hitsBox(p, q, f, -1)))) continue;
       const crossings = crossingCount(route, others);
