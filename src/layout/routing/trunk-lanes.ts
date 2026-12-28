@@ -12,7 +12,9 @@
 import { LayoutResult, NodeLayout, PackageLayout, Point } from '../../foundation/layout.js';
 import { routeOrthogonal } from './grid-router.js';
 import { findParallelBundles } from '../../foundation/bundling.js';
+import { segmentOverlapsRect } from '../../foundation/edge-router.js';
 import { segmentsCross, spanOverlap } from '../../foundation/segments.js';
+import { segmentPairs } from './segments.js';
 
 /** Path length ÷ Manhattan distance above which an edge is considered for a Z. */
 const DETOUR_FACTOR = 2;
@@ -27,28 +29,13 @@ const LANE_STEP = 10;
 /** Spacing of the candidate channels tried for an overshooting S-route. */
 const CHANNEL_STEP = 6;
 
-type Seg = [Point, Point];
-
 const length = (pts: Point[]): number =>
   pts.slice(1).reduce((sum, p, i) => sum + Math.abs(p.x - pts[i].x) + Math.abs(p.y - pts[i].y), 0);
 
-/** Segment touches the box inflated by `pad` (axis-aligned segments only). */
-function hitsBox(a: Point, b: Point, r: { x: number; y: number; width: number; height: number }, pad: number): boolean {
-  const x0 = Math.min(a.x, b.x);
-  const x1 = Math.max(a.x, b.x);
-  const y0 = Math.min(a.y, b.y);
-  const y1 = Math.max(a.y, b.y);
-  return x1 > r.x - pad && x0 < r.x + r.width + pad && y1 > r.y - pad && y0 < r.y + r.height + pad;
-}
-
-function segmentsOf(pts: Point[]): Seg[] {
-  return pts.slice(1).map((p, i): Seg => [pts[i], p]);
-}
-
 function crossingCount(route: Point[], others: Point[][]): number {
   let n = 0;
-  for (const s of segmentsOf(route)) {
-    for (const other of others) for (const t of segmentsOf(other)) if (segmentsCross(s[0], s[1], t[0], t[1])) n++;
+  for (const s of segmentPairs(route)) {
+    for (const other of others) for (const t of segmentPairs(other)) if (segmentsCross(s[0], s[1], t[0], t[1])) n++;
   }
   return n;
 }
@@ -116,10 +103,10 @@ export function straightenTrunkDetours(layout: LayoutResult): LayoutResult {
     let best: { route: Point[]; crossings: number } | undefined;
     for (const route of candidates) {
       if (best && length(route) >= length(best.route)) continue;
-      const segs = segmentsOf(route);
-      if (obstacles.some((n) => segs.some(([p, q]) => hitsBox(p, q, n, Z_NODE_CLEARANCE)))) continue;
+      const segs = segmentPairs(route);
+      if (obstacles.some((n) => segs.some(([p, q]) => segmentOverlapsRect(p, q, n, Z_NODE_CLEARANCE)))) continue;
       // a frame that neither end sits in must stay unentered
-      if (frames.some((f) => !endFrames.includes(f) && segs.some(([p, q]) => hitsBox(p, q, f, -1)))) continue;
+      if (frames.some((f) => !endFrames.includes(f) && segs.some(([p, q]) => segmentOverlapsRect(p, q, f, -1)))) continue;
       const crossings = crossingCount(route, others);
       if (crossings > oldCrossings + EXTRA_CROSSINGS) continue;
       best = { route, crossings };
@@ -197,7 +184,7 @@ export function liftFlushSegments(layout: LayoutResult): LayoutResult {
           const to = nearLow ? side0 - lift : side1 + lift;
           const a2 = horizontal ? { x: a.x, y: to } : { x: to, y: a.y };
           const b2 = horizontal ? { x: b.x, y: to } : { x: to, y: b.y };
-          if (layout.nodes.some((o) => hitsBox(a2, b2, o, 2))) continue;
+          if (layout.nodes.some((o) => segmentOverlapsRect(a2, b2, o, 2))) continue;
           if (strict && layout.edges.some((o) => o !== edge && besideParallel(a2, b2, o.points))) continue;
           lifted = [...pts.slice(0, i), ...(i === 0 ? [a] : []), a2, b2, ...(i + 2 === pts.length ? [b] : []), ...pts.slice(i + 2)];
           break;

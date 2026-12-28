@@ -9,6 +9,7 @@
  */
 
 import { LayoutResult, Point } from '../../foundation/layout.js';
+import { segmentOverlapsRect } from '../../foundation/edge-router.js';
 import { createUnionFind } from '../../foundation/union-find.js';
 import { spanOverlap } from '../../foundation/segments.js';
 import { FRAME_CLEARANCE } from './grid-router.js';
@@ -262,13 +263,9 @@ function shift(
   ];
   for (const n of layout.nodes) {
     if (owner.has(n.id)) continue;
-    const box = {
-      x0: n.x - SPREAD_NODE_CLEARANCE,
-      y0: n.y - SPREAD_NODE_CLEARANCE,
-      x1: n.x + n.width + SPREAD_NODE_CLEARANCE,
-      y1: n.y + n.height + SPREAD_NODE_CLEARANCE,
-    };
-    for (let i = 0; i + 1 < trial.length; i++) if (segmentHitsBox(trial[i], trial[i + 1], box)) return false;
+    for (let i = 0; i + 1 < trial.length; i++) {
+      if (segmentOverlapsRect(trial[i], trial[i + 1], n, SPREAD_NODE_CLEARANCE)) return false;
+    }
   }
   if (
     runsAlongFrame(trial[1], trial[2], layout, horizontal) ||
@@ -296,11 +293,3 @@ function runsAlongFrame(p: Point, q: Point, layout: LayoutResult, horizontal: bo
   return false;
 }
 
-function segmentHitsBox(p: Point, q: Point, box: { x0: number; y0: number; x1: number; y1: number }): boolean {
-  return (
-    Math.max(p.x, q.x) > box.x0 &&
-    Math.min(p.x, q.x) < box.x1 &&
-    Math.max(p.y, q.y) > box.y0 &&
-    Math.min(p.y, q.y) < box.y1
-  );
-}

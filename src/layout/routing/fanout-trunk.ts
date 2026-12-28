@@ -16,8 +16,9 @@ import { LayoutResult, NodeLayout, Point } from '../../foundation/layout.js';
 import { PlantUmlModel } from '../../foundation/model/model.js';
 import { findParallelBundles } from '../../foundation/bundling.js';
 import { axisSegments, polylineRunsInsideRect, segmentsCross, spanOverlap } from '../../foundation/segments.js';
+import { segmentOverlapsRect } from '../../foundation/edge-router.js';
 import { routeOrthogonal, RouteRequest } from './grid-router.js';
-import { dropRepeats, simplifyPolyline } from './segments.js';
+import { dropRepeats, segmentPairs, simplifyPolyline } from './segments.js';
 
 /** Edges leaving (or entering) one side that make a group worth merging. */
 export const TRUNK_MIN_EDGES = 5;
@@ -314,12 +315,6 @@ function quality(
   return { crossings, frames, crowding };
 }
 
-function segs(points: Point[]): [Point, Point][] {
-  const out: [Point, Point][] = [];
-  for (let i = 0; i + 1 < points.length; i++) out.push([points[i], points[i + 1]]);
-  return out;
-}
-
 function polylineCrossings(a: Point[], b: Point[]): number {
   let n = 0;
   for (const s of axisSegments(a)) {
@@ -334,8 +329,8 @@ function polylineCrossings(a: Point[], b: Point[]): number {
 /** Pairs of parallel segments up to 10 px apart (or on top of each other) that share a run of at least 20 px. */
 function crowdedSegments(a: Point[], b: Point[]): number {
   let n = 0;
-  for (const [p, q] of segs(a)) {
-    for (const [r, t] of segs(b)) {
+  for (const [p, q] of segmentPairs(a)) {
+    for (const [r, t] of segmentPairs(b)) {
       const horizontal = Math.abs(p.y - q.y) < 1e-6;
       if (horizontal !== (Math.abs(r.y - t.y) < 1e-6)) continue;
       if (!horizontal && (Math.abs(p.x - q.x) > 1e-6 || Math.abs(r.x - t.x) > 1e-6)) continue;
@@ -351,21 +346,10 @@ function crowdedSegments(a: Point[], b: Point[]): number {
 
 /** True when no segment of `points` passes through a node other than the edge's own endpoints. */
 function clearOfNodes(points: Point[], edge: { source: string; target: string }, nodes: NodeLayout[]): boolean {
-  for (let i = 0; i + 1 < points.length; i++) {
-    const x0 = Math.min(points[i].x, points[i + 1].x);
-    const x1 = Math.max(points[i].x, points[i + 1].x);
-    const y0 = Math.min(points[i].y, points[i + 1].y);
-    const y1 = Math.max(points[i].y, points[i + 1].y);
+  for (const [a, b] of segmentPairs(points)) {
     for (const n of nodes) {
       if (n.id === edge.source || n.id === edge.target) continue;
-      if (
-        x1 > n.x - FANOUT_NODE_CLEARANCE &&
-        x0 < n.x + n.width + FANOUT_NODE_CLEARANCE &&
-        y1 > n.y - FANOUT_NODE_CLEARANCE &&
-        y0 < n.y + n.height + FANOUT_NODE_CLEARANCE
-      ) {
-        return false;
-      }
+      if (segmentOverlapsRect(a, b, n, FANOUT_NODE_CLEARANCE)) return false;
     }
   }
   return true;

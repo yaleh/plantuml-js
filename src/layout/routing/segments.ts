@@ -19,6 +19,21 @@ const SAME_POINT = 1e-6;
 const CLEANUP_EPSILON = 0.01;
 
 /**
+ * One `[from, to]` pair per consecutive vertex of `points` — the segments a
+ * polyline is made of. The pairs alias the input points (the routing passes
+ * already work on their own copies, so callers may read them freely).
+ *
+ * The trunk passes and the grid router all decompose a polyline this way before
+ * testing segments pairwise; keeping the one loop here stops each pass growing
+ * its own copy with its own off-by-one.
+ */
+export function segmentPairs(points: Point[]): [Point, Point][] {
+  const out: [Point, Point][] = [];
+  for (let i = 0; i + 1 < points.length; i++) out.push([points[i], points[i + 1]]);
+  return out;
+}
+
+/**
  * Copy of `points` without consecutive duplicates (zero-length segments).
  *
  * The copy is deliberate: callers mutate the returned polylines in place. A

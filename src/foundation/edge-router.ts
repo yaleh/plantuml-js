@@ -59,6 +59,29 @@ export function clipSegmentToRect(a: Point, b: Point, rect: Rect): ClipSpan | nu
 }
 
 /**
+ * True when the axis-aligned bounding box of segment a→b overlaps `rect`
+ * inflated by `pad` on every side.
+ *
+ * This is the coarse "does this run touch the padded box" test the routing
+ * clean-up passes use to keep a lane clear of a node or frame: it tests the
+ * segment's bbox, not the segment's interior, so a segment merely grazing a
+ * padded corner counts as a hit. That is deliberately weaker than
+ * [[segmentCrossesRect]], which asserts an edge misses a class box entirely.
+ */
+export function segmentOverlapsRect(a: Point, b: Point, rect: Rect, pad: number): boolean {
+  const x0 = Math.min(a.x, b.x);
+  const x1 = Math.max(a.x, b.x);
+  const y0 = Math.min(a.y, b.y);
+  const y1 = Math.max(a.y, b.y);
+  return (
+    x1 > rect.x - pad &&
+    x0 < rect.x + rect.width + pad &&
+    y1 > rect.y - pad &&
+    y0 < rect.y + rect.height + pad
+  );
+}
+
+/**
  * True when the open segment a→b passes through the *interior* of `rect`
  * (boundary touches and corner grazes do not count as "passing through").
  */

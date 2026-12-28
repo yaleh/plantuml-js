@@ -16,7 +16,7 @@
 
 import type { NodeLayout, Point } from '../../foundation/layout.js';
 import { axisSegments } from '../../foundation/segments.js';
-import { simplifyPolyline } from './segments.js';
+import { segmentPairs, simplifyPolyline } from './segments.js';
 
 export interface RouteRequest {
   id: string;
@@ -268,9 +268,7 @@ export function routeOrthogonal(
   for (const wire of options.existing ?? []) {
     const src = indexOf({ id: wire.source });
     const dst = indexOf({ id: wire.target });
-    for (let i = 0; i + 1 < wire.points.length; i++) {
-      const a = wire.points[i];
-      const b = wire.points[i + 1];
+    for (const [a, b] of segmentPairs(wire.points)) {
       const horizontal = Math.abs(a.y - b.y) < 1e-6;
       if (!horizontal && Math.abs(a.x - b.x) > 1e-6) continue;
       const mark = horizontal ? usedH : usedV;
