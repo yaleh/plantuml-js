@@ -38,14 +38,20 @@ Export one DIRECTIVE_PATTERN from src/parse and use it in both core.classifyLine
 - recorded_at: 2026-12-28T11:20:18.067Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-directive-vocabulary-core-vs-parser`（routine `architecture-analysis`，runId `architecture-analysis-1798456818067`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-directive-vocabulary-core-vs-parser`（routine `architecture-analysis`，runId `architecture-analysis-1798456818067`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 验证记录
+- 处置（复核结论）：已修掉。`src/parse/parser.ts` 导出一个 `DIRECTIVE_PATTERN`，parser 的 skip 检查与 `core.classifyLine` 都只用它；`end note` 现被 `explain()` 归为 kind `directive`，`show`/`footer`/`header`/`together`/`page` 现被 parser 跳过。`package`/`namespace` 保持 model 语义不进入该表；`left/right/top/bottom` 只保留 documented `… to … direction` 形式，避免 `top --> bottom` 关系被误吞（有回归测试）。
+- 实跑：`npx vitest run tests/api.test.ts` → 23 passed；相关 parser 套件（detail / edge-reduction / parser-alias-stereotype）→ 18 passed；`npm run typecheck` → clean。
+- L_G archguard: duplicateGroups=0 (scope=src/parse, functions=51, minTokens=20)
 
 ## Touches
 - `src/core.ts`
 - `src/parse/parser.ts`
+- `tests/api.test.ts`
 - `tasks/gap-routine-architecture-analysis-dup-directive-vocabulary-core-vs-parser.md`
