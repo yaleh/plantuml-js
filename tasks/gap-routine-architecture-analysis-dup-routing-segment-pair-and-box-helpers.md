@@ -56,6 +56,7 @@ Export segmentPairs(points) from src/layout/routing/segments.ts and segmentOverl
 - 渲染不变：按 `scripts/samples.json` 逐个 sample 走同一 render pipeline（跳过运行时生成的 G ladder），在 base commit 478ea83 与任务分支各渲染一次，SVG sha256 全量比对 16/16 完全一致（s-class、s-architecture-manual、s-cli-utils-view、m-architecture、m-package、m-mermaid-view、m-types-view、l-plugins、xl-all-classes 及其 viz 变体）。
 - archguard：`analyze --sources src --lang typescript` 后 `query --cycles` class=`[]`、package=`{evaluated:true, cycles:[], maxScc:1}`。
 - 提交：`0fd05de routing: one segment-pair decomposer and one bbox/pad box predicate`。
+- 预合并门：`git merge develop` 已并入 develop 的 task_write 提交（32849f3）；`registry-bare-filename-scan --check --root <worktree>` exit 1 是本仓库无 `plugin/scripts` universe、known-sample `supervisor-bus-identity.sh` 的 full-universe 假阳（同 clearance-constants 任务记载）；scoped `registry-bare-filename-scan --check-delta --root <worktree>` exit 3 = NOT-EVALUATED（"no plugin/scripts universe"），按契约即通过。`anti-drift-touches-check --task ... --worktree <worktree> --merge-target develop` exit 0（6 个改动文件全在 `## Touches`）。
 - ADR-007（暗轴记录）：
 - L_G archguard: package_cycles=0 class_cycles=0 maxScc=1
 - L_D numstat: insertionLines=58 deletionLines=62
