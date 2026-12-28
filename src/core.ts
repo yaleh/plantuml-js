@@ -8,7 +8,7 @@
  */
 
 import { PlantUmlModel } from './foundation/model/model.js';
-import { parsePlantUml, parseWithDiagnostics, ENTITY_LINE, ENTITY_KEYWORD, extractDeclaredName, stripComment } from './parse/parser.js';
+import { parsePlantUml, parseWithDiagnostics, ENTITY_LINE, ENTITY_KEYWORD, DIRECTIVE_PATTERN, extractDeclaredName, stripComment } from './parse/parser.js';
 import { LayoutEngine, LayoutResult, DetailLevel, applyDetail, fitLayoutToContent } from './foundation/layout.js';
 import { placeEdgeLabels } from './foundation/labels.js';
 import { ThemeOverrides } from './render/theme.js';
@@ -511,8 +511,6 @@ export interface LineExplanation {
 }
 
 const RELATION_RE = /--|\.\.|->|<-|o--|--o|\*--|--\*|<\|-|-\|>/;
-const DIRECTIVE_RE =
-  /^(?:skinparam|hide|show|title|legend|footer|header|note|scale|left|right|top|bottom|together|page|namespace)\b/i;
 
 /**
  * Explain a puml string line by line, classifying each line (directive, entity,
@@ -564,7 +562,7 @@ function classifyLine(
     return { kind: 'member', explanation: 'class member (field or method)' };
   if (RELATION_RE.test(code))
     return { kind: 'relation', explanation: 'relation between entities' };
-  if (DIRECTIVE_RE.test(code))
+  if (DIRECTIVE_PATTERN.test(code))
     return {
       kind: 'directive',
       explanation: 'PlantUML directive (ignored by this renderer)',

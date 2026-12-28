@@ -12,6 +12,7 @@ import {
   renderDot,
   RenderError,
 } from '../src/index.js';
+import { DIRECTIVE_PATTERN } from '../src/parse/parser.js';
 import type { DetailedRender as FullDetailedRender } from '../src/index.js';
 import type { DetailedRender as ElkDetailedRender } from '../src/elk.js';
 
@@ -80,6 +81,58 @@ describe('explain', () => {
     expect(kinds).toContain('package');
     expect(kinds).toContain('member');
     expect(kinds).toContain('relation');
+  });
+});
+
+describe('tolerated directive vocabulary', () => {
+  // One representative line per directive in the shared DIRECTIVE_PATTERN.
+  // `explain()` and the parser must agree on every one of them: classified as
+  // `directive` and skipped without leaking model content.
+  const DIRECTIVE_LINES = [
+    'skinparam monochrome true',
+    'hide members',
+    'show attributes',
+    'title Demo',
+    'legend right',
+    'footer page 1',
+    'header top',
+    'note right of A : hi',
+    'end note',
+    'scale 2',
+    'left to right direction',
+    'left-to-right direction',
+    'top to bottom direction',
+    'top-to-bottom direction',
+    'together {',
+    'page 2x2',
+  ];
+
+  it('explain classifies every shared directive as kind `directive`', () => {
+    for (const directive of DIRECTIVE_LINES) {
+      const lines = explain(`@startuml\n${directive}\n@enduml`);
+      expect(lines[1].kind, directive).toBe('directive');
+    }
+  });
+
+  it('the parser skips every shared directive without model content', () => {
+    for (const directive of DIRECTIVE_LINES) {
+      const model = parsePlantUml(`@startuml\nclass A\n${directive}\n@enduml`);
+      expect(model.entities.map((e) => e.name), directive).toEqual(['A']);
+      expect(model.packages, directive).toEqual([]);
+      expect(model.relations, directive).toEqual([]);
+    }
+  });
+
+  it('the shared DIRECTIVE_PATTERN matches every representative line', () => {
+    for (const directive of DIRECTIVE_LINES) {
+      expect(DIRECTIVE_PATTERN.test(directive), directive).toBe(true);
+    }
+  });
+
+  it('does not swallow a relation line whose endpoint is named after a side', () => {
+    const model = parsePlantUml('@startuml\ntop --> bottom\n@enduml');
+    expect(model.relations).toHaveLength(1);
+    expect(model.entities.map((e) => e.name).sort()).toEqual(['bottom', 'top']);
   });
 });
 

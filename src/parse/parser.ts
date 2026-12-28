@@ -25,6 +25,24 @@ export const ENTITY_LINE = /^(abstract\s+)?(class|interface|enum)\s+(.+)$/i;
 
 export const ENTITY_KEYWORD = /^(?:abstract\s+)?(?:class|interface|enum)\b/i;
 
+/**
+ * Tolerated PlantUML directives that carry no class-model content — the single
+ * source of truth shared by the parser's skip check and core's `explain()`
+ * line classifier. The two used to spell this vocabulary separately and had
+ * already drifted: the parser skipped `end note` that `explain()` reported as
+ * `unknown`, while `explain()` classified `show`/`footer`/`header`/`together`/
+ * `page` that the parser never skipped. Keeping one pattern means a directive
+ * can no longer be "skipped here but unknown there".
+ *
+ * `package`/`namespace` are deliberately absent: they carry model content and
+ * are handled as package declarations by both consumers. Bare `left`/`right`/
+ * `top`/`bottom` are absent too — only their documented `… to … direction`
+ * spellings are directives, so an implicit relation line such as
+ * `top --> bottom` is still parsed as a relation.
+ */
+export const DIRECTIVE_PATTERN =
+  /^(?:skinparam|hide|show|title|legend|footer|header|note|end\s+note|scale|left-to-right|left\s+to\s+right|top-to-bottom|top\s+to\s+bottom|together|page)\b/i;
+
 const ARROWS: Record<string, { type: RelationType; swap?: boolean }> = {
   '--|>': { type: 'inheritance' },
   '<|--': { type: 'inheritance', swap: true },
@@ -180,11 +198,8 @@ function parseRaw(source: string, relationLines: number[]): PlantUmlModel {
     if (code === '') continue;
 
     // Directives that carry no class-model content — tolerated, not rendered.
-    if (
-      /^(skinparam\b|hide\b|title\b|legend\b|note\b|end\s+note\b|scale\b|left-to-right\b|top-to-bottom\b)/i.test(
-        code,
-      )
-    ) {
+    // The vocabulary lives in DIRECTIVE_PATTERN so `explain()` agrees.
+    if (DIRECTIVE_PATTERN.test(code)) {
       lastDeclaration = null;
       continue;
     }
