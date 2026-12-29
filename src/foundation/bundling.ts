@@ -14,7 +14,7 @@
  */
 
 import { EdgeLayout, Point } from './layout.js';
-import { createUnionFind } from './union-find.js';
+import { createUnionFind } from './geom/union-find.js';
 import { COINCIDENT_DISTANCE, axisSegments, spanOverlap } from './segments.js';
 
 /** Edges per comb needed to count it. */

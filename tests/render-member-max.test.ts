@@ -8,7 +8,7 @@ import {
   snapUp,
 } from '../src/foundation/layout.js';
 import type { PlantUmlEntity } from '../src/foundation/model/model.js';
-import { measureTextWidth } from '../src/foundation/text-measure.js';
+import { measureTextWidth } from '../src/foundation/geom/text-measure.js';
 
 const MEMBER_MAX_CHARS = 48;
 const MEMBER_MAX_ROWS = 6;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createUnionFind } from '../src/foundation/union-find.js';
+import { createUnionFind } from '../src/foundation/geom/union-find.js';
 
 /** The set representatives of every index, as a canonical grouping. */
 function groupsOf(size: number, pairs: [number, number][]): number[][] {

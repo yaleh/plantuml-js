@@ -6,14 +6,14 @@
  */
 
 import { PlantUmlModel, PlantUmlEntity, PlantUmlMember } from './model/model.js';
-import { Rect, rectsIntersect } from './rect.js';
-import type { Point } from './rect.js';
-import { isOrthogonal } from './orthogonality.js';
-import { measureTextWidth, MONOSPACE_FONT_SIZE } from './text-measure.js';
+import { Rect, rectsIntersect } from './geom/rect.js';
+import type { Point } from './geom/rect.js';
+import { isOrthogonal } from './geom/orthogonality.js';
+import { measureTextWidth, MONOSPACE_FONT_SIZE } from './geom/text-measure.js';
 
 // Point now lives in the rect leaf (so `orthogonality.ts` can use it without
 // importing this module); re-exported here for the existing import surface.
-export type { Point } from './rect.js';
+export type { Point } from './geom/rect.js';
 
 export interface NodeLayout {
   id: string;

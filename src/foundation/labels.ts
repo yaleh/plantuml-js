@@ -11,10 +11,10 @@
 import { PlantUmlModel, PlantUmlEntity } from './model/model.js';
 import { LayoutResult, NodeLayout, METRICS, Point, displayName } from './layout.js';
 import { clipSegmentToRect, nodeRect } from './edge-router.js';
-import { Rect, rectsIntersect } from './rect.js';
-import { measureTextWidth } from './text-measure.js';
+import { Rect, rectsIntersect } from './geom/rect.js';
+import { measureTextWidth } from './geom/text-measure.js';
 
-export { rectsIntersect } from './rect.js';
+export { rectsIntersect } from './geom/rect.js';
 
 export const EDGE_LABEL_FONT_SIZE = 11;
 const EDGE_LABEL_PAD_X = 3;

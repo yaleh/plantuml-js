@@ -10,7 +10,7 @@
 
 import { LayoutResult, Point } from '../../foundation/layout.js';
 import { segmentOverlapsRect } from '../../foundation/edge-router.js';
-import { createUnionFind } from '../../foundation/union-find.js';
+import { createUnionFind } from '../../foundation/geom/union-find.js';
 import { spanOverlap } from '../../foundation/segments.js';
 import { FRAME_CLEARANCE } from './grid-router.js';
 import { dropRepeats } from './segments.js';

@@ -29,7 +29,7 @@ import {
   estimateEntitySize,
 } from '../../foundation/layout.js';
 import { getViz, GraphvizEngine } from './render-dot.js';
-import { measureTextWidth } from '../../foundation/text-measure.js';
+import { measureTextWidth } from '../../foundation/geom/text-measure.js';
 import { relationSemantics } from '../../foundation/model/relation-semantics.js';
 
 const POINTS_PER_INCH = 72;

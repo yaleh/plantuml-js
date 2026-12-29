@@ -12,10 +12,10 @@
 import { PlantUmlModel } from '../foundation/model/model.js';
 import { LayoutResult, EdgeLayout, METRICS, PACKAGE_LABEL, Point, displayName } from '../foundation/layout.js';
 import { countEdgeBoxIntersections, countNonOrthogonalSegments, nodeRect } from '../foundation/edge-router.js';
-import { Rect, rectsIntersect } from '../foundation/rect.js';
+import { Rect, rectsIntersect } from '../foundation/geom/rect.js';
 import { findParallelBundles } from '../foundation/bundling.js';
 import { COINCIDENT_DISTANCE, polylineRunsInsideRect, segmentsCross, spanOverlap } from '../foundation/segments.js';
-import { measureTextWidth } from '../foundation/text-measure.js';
+import { measureTextWidth } from '../foundation/geom/text-measure.js';
 import {
   entityTextRects,
   hubBadgeRect,

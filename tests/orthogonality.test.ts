@@ -7,11 +7,11 @@ import {
   countNonOrthogonalSegments,
   isOrthogonal,
   isOrthogonalSegment,
-} from '../src/foundation/orthogonality.js';
+} from '../src/foundation/geom/orthogonality.js';
 import { countNonOrthogonalSegments as countFromRouter } from '../src/foundation/edge-router.js';
 import { parsePlantUml } from '../src/parse/parser.js';
 import { ElkLayoutEngine } from '../src/layout/elk/elk.js';
-import type { Point } from '../src/foundation/rect.js';
+import type { Point } from '../src/foundation/geom/rect.js';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 

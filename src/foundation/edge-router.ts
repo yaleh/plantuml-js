@@ -6,11 +6,11 @@
  */
 
 import { EdgeLayout, NodeLayout } from './layout.js';
-import { Rect } from './rect.js';
-import type { Point } from './rect.js';
-import { countNonOrthogonalSegments } from './orthogonality.js';
+import { Rect } from './geom/rect.js';
+import type { Point } from './geom/rect.js';
+import { countNonOrthogonalSegments } from './geom/orthogonality.js';
 
-export type { Rect } from './rect.js';
+export type { Rect } from './geom/rect.js';
 // The axis-alignment predicate lives in the orthogonality leaf (shared with the
 // layout engine's row-alignment guard); re-exported here for the existing
 // `edge-router` import surface.
