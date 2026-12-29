@@ -40,16 +40,23 @@ Export `entityKeyword(kind: EntityKind)` from src/foundation/model/model.ts and 
 - recorded_at: 2026-12-29T11:20:21.214Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-entity-kind-keyword-core-vs-serialize`（routine `architecture-analysis`，runId `architecture-analysis-1798543221214`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-entity-kind-keyword-core-vs-serialize`（routine `architecture-analysis`，runId `architecture-analysis-1798543221214`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 验证记录
+- 处置（复核结论）：已修掉。`src/foundation/model/model.ts` 导出 `entityKeyword(kind: EntityKind)`，关键字映射由 `Record<EntityKind, string>` 单点承载；`src/parse/serialize.ts` 的 `entityKeyword(entity)` 与 `src/core.ts` 的 `classifyLine` 都改为调用它。新增 `EntityKind` 时 `Record` 缺键会让 `tsc` 直接失败，因此不再存在「加 kind 后 explain() 与 serializer 静默漂移」的路径。`src/parse/parser.ts` 未改动：它派生的是 `kind`，不是关键字拼写，不在本 finding 的重复面内。
+- 实跑：`npx vitest run tests/api.test.ts tests/parser-alias-stereotype.test.ts` → 2 files / 29 passed（新增 explain+parse+serialize 一致性用例与 abstract class 序列化往返用例）；`npm run typecheck` → clean。全量 suite 由机械 fan-in 执行，本会话不代跑。
+- L_D entity-keyword-derivation: abstractClassDerivations=1 (scope=src, `grep -rn "abstract class" src` 仅命中 foundation/model/model.ts)
 
 ## Touches
 - `src/core.ts`
 - `src/parse/serialize.ts`
 - `src/foundation/model/model.ts`
 - `src/parse/parser.ts`
+- `tests/api.test.ts`
+- `tests/parser-alias-stereotype.test.ts`
 - `tasks/gap-routine-architecture-analysis-dup-entity-kind-keyword-core-vs-serialize.md`
