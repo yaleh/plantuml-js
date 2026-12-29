@@ -26,6 +26,7 @@
  * the round trip as authored.
  */
 
+import { entityKeyword as plantUmlKeyword } from '../foundation/model/model.js';
 import type {
   PlantUmlEntity,
   PlantUmlMember,
@@ -167,7 +168,7 @@ function emitPackage(
 }
 
 function entityKeyword(entity: PlantUmlEntity): string {
-  return entity.kind === 'abstract' ? 'abstract class' : entity.kind;
+  return plantUmlKeyword(entity.kind);
 }
 
 function entityLines(
