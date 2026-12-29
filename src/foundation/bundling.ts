@@ -15,7 +15,7 @@
 
 import { EdgeLayout, Point } from './layout.js';
 import { createUnionFind } from './union-find.js';
-import { axisSegments, spanOverlap } from './segments.js';
+import { COINCIDENT_DISTANCE, axisSegments, spanOverlap } from './segments.js';
 
 /** Edges per comb needed to count it. */
 export const BUNDLE_MIN_EDGES = 5;
@@ -23,8 +23,6 @@ export const BUNDLE_MIN_EDGES = 5;
 export const BUNDLE_LATERAL_DISTANCE = 16;
 /** Shared run (px) two side-by-side segments need to count. */
 export const BUNDLE_MIN_RUN = 120;
-/** Segments closer than this are one drawn line (an intentionally merged trunk). */
-const COINCIDENT_DISTANCE = 0.5;
 
 /** One comb: the shared end node and the ids of the edges laid side by side. */
 export interface ParallelBundle {

@@ -14,7 +14,7 @@ import { LayoutResult, EdgeLayout, METRICS, PACKAGE_LABEL, Point, displayName } 
 import { countEdgeBoxIntersections, countNonOrthogonalSegments, nodeRect } from '../foundation/edge-router.js';
 import { Rect, rectsIntersect } from '../foundation/rect.js';
 import { findParallelBundles } from '../foundation/bundling.js';
-import { polylineRunsInsideRect, segmentsCross, spanOverlap } from '../foundation/segments.js';
+import { COINCIDENT_DISTANCE, polylineRunsInsideRect, segmentsCross, spanOverlap } from '../foundation/segments.js';
 import { measureTextWidth } from '../foundation/text-measure.js';
 import {
   entityTextRects,
@@ -775,9 +775,6 @@ function segmentFlushRect(a: Point, b: Point, vertical: boolean, r: Rect, distan
     Math.abs(a.y - (r.y + r.height)) < distance
   );
 }
-
-/** Segments closer than this are one drawn line (an intentionally merged trunk). */
-const COINCIDENT_DISTANCE = 0.5;
 
 /** Count of the combs `findParallelBundles` (foundation/bundling) finds. */
 function countParallelBundles(edges: EdgeLayout[]): number {

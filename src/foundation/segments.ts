@@ -18,6 +18,16 @@ import { Point } from './layout.js';
 /** Two coordinates closer than this are the same coordinate (axis / endpoint identity). */
 export const AXIS_EPSILON = 1e-6;
 
+/**
+ * Two parallel lines closer than this are one drawn line (an intentionally
+ * merged trunk). Shared by the bundling leaf, which decides which segments are
+ * one comb, and by the metrics package, which counts the combs a layout leaves
+ * behind: if the two declared their own copies, the pass that merges trunks and
+ * the metric that counts its leftovers could drift to different notions of a
+ * merged line.
+ */
+export const COINCIDENT_DISTANCE = 0.5;
+
 /** Orientation determinant below this magnitude counts as collinear. */
 const COLLINEAR_EPSILON = 1e-9;
 
