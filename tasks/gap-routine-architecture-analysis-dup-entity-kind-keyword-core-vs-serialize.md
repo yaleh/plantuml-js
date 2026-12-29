@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-entity-kind-keyword-core-vs-serialize
 title: "architecture-analysis: archguard_detect_shape_smells (scope 349ed915,
   dispersionThreshold=3) flags EntityKind literal 'abstract' across 3 modules:
   the closed vocabulary is declared"
-status: todo
+status: ready
 labels:
   - gap
   - routine-filed
