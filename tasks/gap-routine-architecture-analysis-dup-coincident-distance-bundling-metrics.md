@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-dup-coincident-distance-bundling-metrics
 title: "architecture-analysis: The 0.5 'segments closer than this are one drawn
   line' threshold is declared privately twice in two packages — bundling.ts:27
   (used at :83 to decide two para"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
