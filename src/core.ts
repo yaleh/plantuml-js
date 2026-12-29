@@ -7,7 +7,7 @@
  * engine + `renderDot`.
  */
 
-import { PlantUmlModel } from './foundation/model/model.js';
+import { PlantUmlModel, EntityKind, entityKeyword } from './foundation/model/model.js';
 import { parsePlantUml, parseWithDiagnostics, ENTITY_LINE, ENTITY_KEYWORD, DIRECTIVE_PATTERN, extractDeclaredName, stripComment } from './parse/parser.js';
 import { LayoutEngine, LayoutResult, DetailLevel, applyDetail, fitLayoutToContent } from './foundation/layout.js';
 import { placeEdgeLabels } from './foundation/labels.js';
@@ -549,10 +549,10 @@ function classifyLine(
     if (name === null) {
       return { kind: 'entity', explanation: 'malformed entity declaration' };
     }
-    const kind = /^abstract/i.test(code)
+    const kind: EntityKind = /^abstract/i.test(code)
       ? 'abstract'
-      : (code.split(/\s+/)[0] ?? '').toLowerCase();
-    const label = kind === 'abstract' ? 'abstract class' : kind;
+      : ((code.split(/\s+/)[0] ?? '').toLowerCase() as EntityKind);
+    const label = entityKeyword(kind);
     return { kind: 'entity', explanation: `declares ${label} "${name}"` };
   }
 

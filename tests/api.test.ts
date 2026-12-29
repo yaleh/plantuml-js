@@ -66,6 +66,35 @@ describe('explain', () => {
     expect(lines[2].kind).toBe('directive');
   });
 
+  it('uses one entity-keyword mapping across explain(), parse and serialize', () => {
+    const source = [
+      '@startuml',
+      'abstract class Base',
+      'class Concrete',
+      'interface Face',
+      'enum Mode',
+      '@enduml',
+    ].join('\n');
+    const kindList = (diagram: string): string[] =>
+      parsePlantUml(diagram)
+        .entities.map((e) => `${e.name}:${e.kind}`)
+        .sort();
+    expect(kindList(source)).toEqual([
+      'Base:abstract',
+      'Concrete:class',
+      'Face:interface',
+      'Mode:enum',
+    ]);
+
+    // explain() must spell `abstract` exactly as the serializer does, otherwise
+    // the two independently drift once a kind is added (the DIRECTIVE_PATTERN
+    // failure mode).
+    expect(explain(source)[1].explanation).toContain('abstract class "Base"');
+    const serialized = fullEntry.toPlantUml(parsePlantUml(source));
+    expect(serialized).toMatch(/^abstract class "Base"/m);
+    expect(kindList(serialized)).toEqual(kindList(source));
+  });
+
   it('classifies members, relations and packages', () => {
     const source = [
       '@startuml',

@@ -6,6 +6,22 @@
 
 export type EntityKind = 'class' | 'interface' | 'enum' | 'abstract';
 
+/**
+ * The PlantUML keyword an entity of `kind` is written as. This is the single
+ * derivation of that spelling: the parser, the serializer and `explain()` all
+ * read it, so adding a new [[EntityKind]] cannot silently drift them apart.
+ */
+const PLANTUML_KEYWORD: Record<EntityKind, string> = {
+  class: 'class',
+  interface: 'interface',
+  enum: 'enum',
+  abstract: 'abstract class',
+};
+
+export function entityKeyword(kind: EntityKind): string {
+  return PLANTUML_KEYWORD[kind];
+}
+
 export type Visibility = 'public' | 'private' | 'protected' | 'package-private';
 
 export interface PlantUmlMember {

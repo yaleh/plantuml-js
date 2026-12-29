@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 import { parseWithDiagnostics } from '../src/parse/parser.js';
-import { renderDetailed } from '../src/index.js';
+import { renderDetailed, toPlantUml } from '../src/index.js';
 
 const fixture = (name: string): string =>
   readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -45,6 +45,34 @@ describe('entity alias with stereotype', () => {
       expect(diagnostics).toEqual([]);
     },
   );
+
+  it('keeps the abstract kind through a serialize round-trip', () => {
+    const source = [
+      '@startuml',
+      'abstract class "Base" as n7 <<entity>>',
+      'class "Child" as n8',
+      'n8 --|> n7',
+      '@enduml',
+    ].join('\n');
+    const { model, diagnostics } = parseWithDiagnostics(source);
+    expect(diagnostics).toEqual([]);
+    expect(model.entities.find((e) => e.id === 'n7')).toMatchObject({
+      id: 'n7',
+      name: 'Base',
+      kind: 'abstract',
+    });
+
+    const text = toPlantUml(model);
+    expect(text).toMatch(/^abstract class "Base" as n7$/m);
+
+    const reparsed = parseWithDiagnostics(text);
+    expect(reparsed.diagnostics).toEqual([]);
+    expect(reparsed.model.entities.find((e) => e.id === 'n7')).toMatchObject({
+      id: 'n7',
+      name: 'Base',
+      kind: 'abstract',
+    });
+  });
 
   it('parses the real Architecture-tab sample without preprocessing', async () => {
     const puml = fixture('architecture-tab-alias-stereotype.puml');
