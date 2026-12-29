@@ -3,7 +3,7 @@ id: gap-routine-architecture-analysis-god-package-foundation-root-budget-retripp
 title: "architecture-analysis: Fresh scope 349ed915 (archguard_analyze of src
   @HEAD 1371589, scopeInfo.staleness=fresh): size-only detect_god_packages
   (minFanIn=0,minFanOut=0) returns exac"
-status: ready
+status: done
 labels:
   - gap
   - routine-filed
