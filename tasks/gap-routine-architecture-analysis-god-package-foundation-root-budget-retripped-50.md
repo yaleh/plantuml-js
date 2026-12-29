@@ -43,19 +43,37 @@ Extract the closed geometry/measurement cluster {rect.ts, orthogonality.ts, text
 - recorded_at: 2026-12-29T11:20:21.214Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `god-package-foundation-root-budget-retripped-50`（routine `architecture-analysis`，runId `architecture-analysis-1798543221214`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `god-package-foundation-root-budget-retripped-50`（routine `architecture-analysis`，runId `architecture-analysis-1798543221214`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
 
 ## Touches
-- `src/foundation/rect.ts`
-- `src/foundation/orthogonality.ts`
-- `src/foundation/text-measure.ts`
-- `src/foundation/union-find.ts`
+- `src/foundation/geom/rect.ts`
+- `src/foundation/geom/orthogonality.ts`
+- `src/foundation/geom/text-measure.ts`
+- `src/foundation/geom/union-find.ts`
 - `src/foundation/layout.ts`
 - `src/foundation/edge-router.ts`
 - `src/foundation/bundling.ts`
+- `src/foundation/labels.ts`
+- `src/layout/routing/lane-spread.ts`
+- `src/layout/viz/viz.ts`
+- `src/metrics/layout-metrics.ts`
+- `src/render/svg.ts`
+- `tests/text-measure.test.ts`
+- `tests/union-find.test.ts`
+- `tests/orthogonality.test.ts`
+- `tests/members.test.ts`
+- `tests/render-member-max.test.ts`
 - `tasks/gap-routine-architecture-analysis-god-package-foundation-root-budget-retripped-50.md`
+
+## 验证记录
+- 复核（改动前，archguard scope `src` @ develop cea38a3）：`detect_god_packages(minFanIn=0,minFanOut=0,minEntities=50)` → `[{package: foundation, fileCount: 9, entityCount: 50, reasons: [tooManyEntities]}]`；`detect_cycles(outputScope=package)` → `cycles: [], maxScc: 1`。
+- 处置：把自闭合叶子簇 `{rect, orthogonality, text-measure, union-find}`（共 12 entities）迁入 `src/foundation/geom/`，并将全部导入点重指（foundation root 的 layout/edge-router/labels/bundling，以及 layout/routing/lane-spread、layout/viz/viz、metrics/layout-metrics、render/svg 与 5 个直接引用它们的测试）；全仓 grep 旧路径零命中。
+- 复核（改动后，同一 scope）：`detect_god_packages(...)` → `godPackages: []`；`get_package_stats` → `foundation entityCount=38 (fileCount=5)`、`foundation/geom entityCount=12 (fileCount=4)`；`detect_cycles(outputScope=package)` → `cycles: [], maxScc: 1`，新增 `foundation → foundation/geom` 边（`./geom/union-find.js` 等），无 `foundation/geom → foundation` 返回边。
+- L_G archguard: godPackages=0; foundation.entityCount=38; foundation.fileCount=5; geom.entityCount=12; packageCycles=0; maxScc=1
+- `npm run typecheck` exit 0。受影响用例：`npx vitest run tests/text-measure.test.ts tests/union-find.test.ts tests/orthogonality.test.ts tests/members.test.ts tests/render-member-max.test.ts tests/hub-badge.test.ts tests/layout-metrics.test.ts tests/grid-alignment.test.ts` → 8 files / 64 tests passed。全量 suite 由机械 fan-in 在本次退出后执行（本工作区无 scoped_command）。
+- 实现提交：`8f6c528 refactor(foundation): extract geometry/measurement cluster into foundation/geom/`。
