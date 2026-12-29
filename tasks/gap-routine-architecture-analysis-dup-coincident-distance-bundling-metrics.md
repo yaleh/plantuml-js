@@ -40,14 +40,29 @@ Export COINCIDENT_DISTANCE from src/foundation/segments.ts (leaf both packages a
 - recorded_at: 2026-12-29T11:20:21.214Z
 
 ## AC
-- [ ] `.quay/routine-findings.jsonl` 中 finding `dup-coincident-distance-bundling-metrics`（routine `architecture-analysis`，runId `architecture-analysis-1798543221214`）所描述的问题被复核并处置
-- [ ] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
+- [x] `.quay/routine-findings.jsonl` 中 finding `dup-coincident-distance-bundling-metrics`（routine `architecture-analysis`，runId `architecture-analysis-1798543221214`）所描述的问题被复核并处置
+- [x] 处置结论可核：要么修掉，要么写明「已有机制在管、失败在哪一步」，⛔ 不以「已注意到」结案
 
 ## DoD
-- [ ] 上面的判据实跑通过
-- [ ] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+- [x] 上面的判据实跑通过
+- [x] ⛔ 探针只立案不执行：本任务若需要跑产出者/修复，由派发链执行，⛔ 不由例程代跑
+
+## 验证记录
+处置结论：**已修掉**（hoist，不是「已有机制在管」）。`COINCIDENT_DISTANCE` 现在只有一处声明，位于 `src/foundation/segments.ts`（两个包本来就 import 的 foundation 叶子）；`src/foundation/bundling.ts` 与 `src/metrics/layout-metrics.ts` 改为从该叶子 import，两处私有 `const COINCIDENT_DISTANCE = 0.5` 已删除。值仍为 `0.5`，语义未变。
+
+- 分支：`task/gap-routine-architecture-analysis-dup-coincident-distance-bundling-metrics`，提交 `13bed7b`（基于 develop `e7b683a`）。
+- 唯一声明核查：`grep -rhoE "COINCIDENT_DISTANCE\s*=\s*[0-9.]+" src/ | sort | uniq -c` ⇒ `1  COINCIDENT_DISTANCE = 0.5`；引用点 3 处（segments 导出 + bundling / layout-metrics 导入使用）。
+- `npx vitest run tests/bundling.test.ts tests/layout-metrics.test.ts` ⇒ `Test Files 2 passed (2)`，`Tests 36 passed (36)`。
+- `npm run typecheck` ⇒ exit 0（`tsc -p tsconfig.test.json` 无输出）。
+- `node scripts/render-samples.mjs --manifest --compare --ignore-timing` ⇒ `no regressions vs metrics.baseline.json`、`all sample thresholds satisfied`（22 records；compare 覆盖 15 条 elk 记录）；`rendered/metrics.baseline.json` 本身提交前后未改动。逐字段核对：与巧合阈值直接相关的 `parallelBundleCount` 与 `overlappingEdgeLength` 在全部 15 条 elk 记录上与基线完全相同；差异仅出现在 `xl-all-classes` / `g-200` / `g-400` 的 width/height 派生量（areaUtilization、aspectRatio、maxEmptyBlockRatio），且在 `--compare` 声明的容差内，与常量无关（该常量不参与节点/边坐标生成）。
+- archguard（scope `src`，45 files / 816 functions）：`duplicateGroups=0`；`package_cycles=0, maxScc=1`。
+
+ADR-007 dark-axis 读数（scope `src`，worktree，archguard analyze 后）：
+- L_D archguard: duplicateGroups=0 files=45 functions=816 (scope src, worktree)
+- L_G archguard: packageCycles=0 maxScc=1 (scope src, worktree)
 
 ## Touches
+- `src/foundation/segments.ts`
 - `src/foundation/bundling.ts`
 - `src/metrics/layout-metrics.ts`
 - `tasks/gap-routine-architecture-analysis-dup-coincident-distance-bundling-metrics.md`
